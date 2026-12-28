@@ -7,6 +7,7 @@
     <meta name="description" content="Create your AC-Rush account and start mastering algorithms and data structures.">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/fx.css">
+    <script>try{if(sessionStorage.getItem('ac-nav')==='1')document.documentElement.classList.add('ac-arriving');}catch(e){}</script>
 </head>
 <body>
     <header>
@@ -51,8 +52,9 @@
                 </form>
 
                 <div class="auth-switch">
-                    Already have an account? <a href="/login">Log in</a>
+                    Already have an account? <a href="/login" id="loginSwitch">Log in</a>
                 </div>
+                <a href="/" class="auth-guest-link">Continue as guest →</a>
             </div>
         </div>
 
@@ -106,6 +108,25 @@
     </div>
 
     <script>
+        const NEXT_KEY = 'ac-next';
+        function readNext() {
+            const q = new URLSearchParams(location.search).get('next') || '';
+            if (q.startsWith('/') && !q.startsWith('//')) return q;
+            try {
+                const saved = sessionStorage.getItem(NEXT_KEY) || '';
+                if (saved.startsWith('/') && !saved.startsWith('//')) return saved;
+            } catch (_) {}
+            return '/';
+        }
+        (function syncNextLinks() {
+            const q = new URLSearchParams(location.search).get('next') || '';
+            if (q.startsWith('/') && !q.startsWith('//')) {
+                try { sessionStorage.setItem(NEXT_KEY, q); } catch (_) {}
+                const el = document.getElementById('loginSwitch');
+                if (el) el.href = '/login?next=' + encodeURIComponent(q);
+            }
+        })();
+
         async function handleSignup(e) {
             e.preventDefault();
             const btn = document.getElementById('signupBtn');
@@ -138,7 +159,9 @@
                     throw new Error(data.error || 'Signup failed');
                 }
 
-                window.location.href = '/';
+                try { sessionStorage.removeItem(NEXT_KEY); } catch (_) {}
+                const dest = readNext();
+                (window.__acGo ? window.__acGo(dest) : (window.location.href = dest));
             } catch (err) {
                 errorEl.textContent = err.message;
                 errorEl.classList.add('visible');

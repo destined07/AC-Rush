@@ -7,6 +7,7 @@
     <meta name="description" content="Log in to AC-Rush — your premium competitive programming and DSA practice platform.">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/fx.css">
+    <script>try{if(sessionStorage.getItem('ac-nav')==='1')document.documentElement.classList.add('ac-arriving');}catch(e){}</script>
 </head>
 <body>
     <header>
@@ -45,8 +46,13 @@
                     <button type="submit" class="auth-submit-btn" id="loginBtn">Log In</button>
                 </form>
 
+                <div class="auth-alt-actions">
+                    <a href="/signup" class="btn btn-secondary auth-alt-btn" id="signupAlt">Create an account</a>
+                    <a href="/" class="auth-guest-link" id="guestLink">Continue as guest →</a>
+                </div>
+
                 <div class="auth-switch">
-                    Don't have an account? <a href="/signup">Create one</a>
+                    Don't have an account? <a href="/signup" id="signupSwitch">Create one</a>
                 </div>
             </div>
         </div>
@@ -101,6 +107,28 @@
     </div>
 
     <script>
+        const NEXT_KEY = 'ac-next';
+        function readNext() {
+            const q = new URLSearchParams(location.search).get('next') || '';
+            if (q.startsWith('/') && !q.startsWith('//')) return q;
+            try {
+                const saved = sessionStorage.getItem(NEXT_KEY) || '';
+                if (saved.startsWith('/') && !saved.startsWith('//')) return saved;
+            } catch (_) {}
+            return '/';
+        }
+        (function syncNextLinks() {
+            const q = new URLSearchParams(location.search).get('next') || '';
+            if (q.startsWith('/') && !q.startsWith('//')) {
+                try { sessionStorage.setItem(NEXT_KEY, q); } catch (_) {}
+                const withNext = '/signup?next=' + encodeURIComponent(q);
+                ['signupAlt', 'signupSwitch'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.href = withNext;
+                });
+            }
+        })();
+
         async function handleLogin(e) {
             e.preventDefault();
             const btn = document.getElementById('loginBtn');
@@ -132,7 +160,9 @@
                     throw new Error(data.error || 'Login failed');
                 }
 
-                window.location.href = '/';
+                try { sessionStorage.removeItem(NEXT_KEY); } catch (_) {}
+                const dest = readNext();
+                (window.__acGo ? window.__acGo(dest) : (window.location.href = dest));
             } catch (err) {
                 errorEl.textContent = err.message;
                 errorEl.classList.add('visible');

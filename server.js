@@ -66,12 +66,14 @@ app.use('/admin', adminRoutes);
 app.use('/auth', authRoutes);
 
 app.get('/', (req, res) => {
-  if (!req.user) return res.redirect('/login');
-  res.render('index');
+  res.render('index', { user: req.user || null });
 });
 
 app.get('/problem/:id', (req, res) => {
-  res.render('problem');
+  if (!req.user) {
+    return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
+  }
+  res.render('problem', { user: req.user || null });
 });
 
 app.get('/login', (req, res) => {

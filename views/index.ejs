@@ -224,6 +224,7 @@
         }
     </style>
     <link rel="stylesheet" href="/fx.css">
+    <script>try{if(sessionStorage.getItem('ac-nav')==='1')document.documentElement.classList.add('ac-arriving');}catch(e){}</script>
 </head>
 <body>
     <header>
@@ -289,7 +290,11 @@
                             <span class="tw-prefix">execute in</span><span id="hero-rotator" class="tw-word">C++</span>
                         </div>
                         <div class="hero-cta">
-                            <a href="#problems" class="btn btn-primary">Start Solving</a>
+                            <% if (typeof user !== 'undefined' && user) { %>
+                                <a href="#problems" class="btn btn-primary">Start Solving</a>
+                            <% } else { %>
+                                <a href="/login" class="btn btn-primary">Start Solving</a>
+                            <% } %>
                             <a href="/about" class="btn btn-secondary">Explore AC-Rush</a>
                         </div>
                         <div class="hero-stats">

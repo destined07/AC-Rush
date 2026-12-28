@@ -9,6 +9,7 @@
   const FINE = matchMedia('(hover: hover) and (pointer: fine)');
   const reduced = () => RM.matches;
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  let pageGo = null;
 
   html.classList.add('fx-ok');
   if (FINE.matches) html.classList.add('fx-tilt-on');
@@ -143,6 +144,100 @@
       const top = t.getBoundingClientRect().top + scrollY - (id === '#hero' ? 0 : 84);
       scroller.to(top);
       history.replaceState(null, '', id);
+    });
+  }
+
+  /* ---------------- Page transitions ---------------- */
+  function pageTransitions() {
+    const KEY = 'ac-nav';
+    const BRAND = 'AC-RUSH';
+    let leaving = false;
+    let activeVeil = null;
+
+    function buildVeil() {
+      const veil = d.createElement('div');
+      veil.className = 'page-veil';
+      veil.setAttribute('aria-hidden', 'true');
+      const letters = [...BRAND].map((ch, i) =>
+        `<span data-ch="${ch}" style="--i:${i}">${ch}</span>`
+      ).join('');
+      veil.innerHTML = `
+        <span class="pv-half pv-top"></span>
+        <span class="pv-half pv-bottom"></span>
+        <span class="pv-glow"></span>
+        <div class="pv-center">
+          <div class="pv-logo">${letters}</div>
+          <div class="pv-sub"><i></i>loading next screen</div>
+          <div class="pv-bar"><i></i></div>
+        </div>`;
+      return veil;
+    }
+
+    function leave(href) {
+      if (leaving) return;
+      if (reduced()) { window.location.href = href; return; }
+      leaving = true;
+      try { sessionStorage.setItem(KEY, '1'); } catch (_) {}
+      const veil = buildVeil();
+      activeVeil = veil;
+      d.body.append(veil);
+      void veil.offsetWidth;
+      veil.classList.add('is-active');
+      setTimeout(() => { window.location.href = href; }, 690);
+    }
+    pageGo = leave;
+    window.__acGo = href => leave(href);
+
+    /* Arrival: previous page set ac-nav; html.ac-arriving curtain is already painted */
+    let navFlag = null;
+    try { navFlag = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (_) {}
+    const arrived = html.classList.contains('ac-arriving') || navFlag === '1';
+    if (arrived) {
+      if (reduced()) {
+        html.classList.remove('ac-arriving');
+      } else {
+        const veil = buildVeil();
+        activeVeil = veil;
+        veil.classList.add('is-active', 'is-arrived', 'is-ready-arrive');
+        d.body.append(veil);
+        void veil.offsetWidth;
+        html.classList.remove('ac-arriving');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            veil.classList.remove('is-arrived', 'is-ready-arrive');
+            veil.classList.add('is-out');
+            setTimeout(() => {
+              if (veil.parentNode) veil.remove();
+              if (activeVeil === veil) activeVeil = null;
+            }, 820);
+          });
+        });
+      }
+    }
+
+    /* Intercept same-origin link clicks */
+    d.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      if (a.target && a.target !== '_self') return;
+      if (a.hasAttribute('download')) return;
+      const raw = a.getAttribute('href');
+      if (!raw || raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+      let url;
+      try { url = new URL(a.href, location.href); } catch (_) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      e.preventDefault();
+      leave(url.href);
+    });
+
+    addEventListener('pageshow', e => {
+      if (!e.persisted) return;
+      leaving = false;
+      try { sessionStorage.removeItem(KEY); } catch (_) {}
+      if (activeVeil) { activeVeil.remove(); activeVeil = null; }
+      html.classList.remove('ac-arriving');
     });
   }
 
@@ -705,7 +800,7 @@
           history.replaceState(null, '', item.href);
         }
       } else if (item.href.startsWith('/')) {
-        window.location.href = item.href;
+        if (pageGo) pageGo(item.href); else window.location.href = item.href;
       } else {
         window.open(item.href, '_blank', 'noopener');
       }
@@ -848,6 +943,7 @@
   scene3d();
   ambient();
   splitWords();
+  pageTransitions();
   intro();
   anchors();
   magnetic();
