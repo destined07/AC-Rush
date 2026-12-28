@@ -576,14 +576,13 @@
     });
   }
 
-  /* Interactive elements that receive the site-wide press ripple + unlock burst.
-     Problem cards are intentionally excluded: their click stays clean (page transition only). */
-  const PRESS_SEL = 'button, a.btn, a.nav-btn, a.back-btn, a.logo, header nav a, a.auth-alt-btn, a.auth-guest-link, .auth-switch a, .btn, .nav-btn, .back-btn, .auth-submit-btn, .btn-run, .btn-submit, .btn-hint, .btn-explain, .to-top, .copy-btn, .ws-reset, .stat-card, .content-card, .contact-item, .solved-item';
+  /* Interactive elements that receive the site-wide press ripple + unlock burst. */
+  const PRESS_SEL = 'button, a.btn, a.nav-btn, a.back-btn, a.logo, header nav a, a.auth-alt-btn, a.auth-guest-link, .auth-switch a, .btn, .nav-btn, .back-btn, .auth-submit-btn, .btn-run, .btn-submit, .btn-hint, .btn-explain, .to-top, .copy-btn, .ws-reset, .problem-card, .stat-card, .content-card, .contact-item, .solved-item';
 
   function pressTarget(e) {
     if (!e.target || !e.target.closest) return null;
     const t = e.target.closest(PRESS_SEL);
-    if (!t || t.disabled || t.closest('.problem-card')) return null;
+    if (!t || t.disabled) return null;
     if (e.target.closest('input, select, textarea, [contenteditable]')) return null;
     return t;
   }
