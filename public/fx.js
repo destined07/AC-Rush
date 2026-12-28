@@ -474,10 +474,11 @@
       if (reduced()) return;
       const b = e.target.closest && e.target.closest('.btn, .nav-btn, .auth-submit-btn, .btn-run, .btn-submit, .btn-hint, .btn-explain, .back-btn, .to-top, .problem-card, .solved-item, .content-card, .contact-item, .stat-card');
       if (!b) return;
-      const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2;
+      const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.9;
       const s = d.createElement('span');
       s.className = 'ripple';
-      s.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+      const dur = clamp(size / 780, 0.85, 1.25).toFixed(2);
+      s.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px;--dur:${dur}s`;
       if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
       if (getComputedStyle(b).overflow === 'visible') b.style.overflow = 'hidden';
       b.append(s);
@@ -542,6 +543,79 @@
     }
     fx.forEach(f => c.append(f));
     setTimeout(() => { fx.forEach(f => f.remove()); c.classList.remove('ax-unlocking'); }, 900);
+  }
+
+  /* ---------------- Workspace split (LeetCode-style resizable panels) ---------------- */
+  function splitter() {
+    const ws = $('#workspace'), bar = $('#wsResizer'), reset = $('#wsReset');
+    if (!ws || !bar) return;
+    const KEY = 'ac-ws-split', MIN = 26, MAX = 72, DEFAULT = 48;
+    const stacked = () => innerWidth <= 1024;
+    const read = () => {
+      const v = parseFloat(ws.style.getPropertyValue('--split'));
+      return Number.isFinite(v) ? v : DEFAULT;
+    };
+    const apply = (pct, persist = true) => {
+      const p = clamp(pct, MIN, MAX);
+      ws.style.setProperty('--split', p.toFixed(2) + '%');
+      bar.setAttribute('aria-valuenow', String(Math.round(p)));
+      if (persist) { try { localStorage.setItem(KEY, p.toFixed(2)); } catch (_) {} }
+    };
+    try {
+      const saved = parseFloat(localStorage.getItem(KEY));
+      if (Number.isFinite(saved)) apply(saved, false);
+    } catch (_) {}
+    bar.setAttribute('aria-valuemin', String(MIN));
+    bar.setAttribute('aria-valuemax', String(MAX));
+    bar.setAttribute('aria-valuenow', String(Math.round(read())));
+
+    let dragging = false;
+    const pct = e => {
+      const r = ws.getBoundingClientRect();
+      return ((e.clientX - r.left - 7) / (r.width - 14)) * 100;
+    };
+    const stop = e => {
+      if (!dragging) return;
+      dragging = false;
+      bar.classList.remove('is-dragging');
+      html.classList.remove('is-resizing');
+      if (e && e.pointerId != null) {
+        try { if (bar.hasPointerCapture && bar.hasPointerCapture(e.pointerId)) bar.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    };
+    bar.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || stacked() || (e.target.closest && e.target.closest('.ws-reset'))) return;
+      dragging = true;
+      bar.classList.add('is-dragging');
+      html.classList.add('is-resizing');
+      try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    bar.addEventListener('pointermove', e => { if (dragging) apply(pct(e)); }, { passive: true });
+    bar.addEventListener('pointerup', stop);
+    bar.addEventListener('pointercancel', stop);
+    bar.addEventListener('dblclick', e => {
+      if (e.target.closest && e.target.closest('.ws-reset')) return;
+      apply(DEFAULT);
+      toast('SPLIT RESET 50 / 50');
+    });
+    if (reset) {
+      const doReset = e => {
+        e.stopPropagation();
+        e.preventDefault();
+        apply(DEFAULT);
+        toast('SPLIT RESET 50 / 50');
+      };
+      reset.addEventListener('pointerdown', doReset);
+      reset.addEventListener('click', doReset);
+    }
+    bar.addEventListener('keydown', e => {
+      const cur = read();
+      if (e.key === 'ArrowLeft') { e.preventDefault(); apply(cur - 2); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); apply(cur + 2); }
+      else if (e.key === 'Home') { e.preventDefault(); apply(DEFAULT); }
+      else if (e.key === 'End') { e.preventDefault(); apply(66); }
+    });
   }
 
   /* ---------------- Toast ---------------- */
@@ -783,6 +857,7 @@
   revealInit();
   dynamicCards();
   cards();
+  splitter();
   palette();
   konami();
 })();

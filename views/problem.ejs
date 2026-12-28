@@ -585,16 +585,21 @@
         <div class="container">
             <a href="/" class="back-btn">← Back to Problems</a>
 
-            <div class="workspace">
+            <div class="workspace" id="workspace">
                 <div class="problem-panel">
-                    <div class="panel-header">Problem Details</div>
+                    <div class="panel-header"><span>Problem Details</span><small>description</small></div>
                     <div class="panel-content" id="problemContent">
                         <div style="text-align: center; color: var(--text-muted);">Loading...</div>
                     </div>
                 </div>
 
+                <div class="ws-resizer" id="wsResizer" role="separator" aria-orientation="vertical" aria-label="Resize problem and editor panels" tabindex="0" title="Drag to resize · double-click to reset">
+                    <span class="ws-grip" aria-hidden="true"></span>
+                    <button type="button" class="ws-reset" id="wsReset" aria-label="Reset panel widths" title="Reset split">⟲</button>
+                </div>
+
                 <div class="editor-panel">
-                    <div class="panel-header">Code Editor</div>
+                    <div class="panel-header"><span>Code Editor</span><small>cpp · py · java</small></div>
                     <div class="editor-body">
                         <div class="info-banner">
                             Write your <strong>full program</strong> here (include main function). Read from <strong>stdin</strong>, print to <strong>stdout</strong>.
