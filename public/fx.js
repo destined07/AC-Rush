@@ -576,10 +576,22 @@
     });
   }
 
+  /* Interactive elements that receive the site-wide press ripple + unlock burst.
+     Problem cards are intentionally excluded: their click stays clean (page transition only). */
+  const PRESS_SEL = 'button, a.btn, a.nav-btn, a.back-btn, a.logo, header nav a, a.auth-alt-btn, a.auth-guest-link, .auth-switch a, .btn, .nav-btn, .back-btn, .auth-submit-btn, .btn-run, .btn-submit, .btn-hint, .btn-explain, .to-top, .copy-btn, .ws-reset, .stat-card, .content-card, .contact-item, .solved-item';
+
+  function pressTarget(e) {
+    if (!e.target || !e.target.closest) return null;
+    const t = e.target.closest(PRESS_SEL);
+    if (!t || t.disabled || t.closest('.problem-card')) return null;
+    if (e.target.closest('input, select, textarea, [contenteditable]')) return null;
+    return t;
+  }
+
   function ripples() {
     d.addEventListener('pointerdown', e => {
-      if (reduced()) return;
-      const b = e.target.closest && e.target.closest('.btn, .nav-btn, .auth-submit-btn, .btn-run, .btn-submit, .btn-hint, .btn-explain, .back-btn, .to-top, .problem-card, .solved-item, .content-card, .contact-item, .stat-card');
+      if (reduced() || (e.button !== undefined && e.button !== 0)) return;
+      const b = pressTarget(e);
       if (!b) return;
       const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.9;
       const s = d.createElement('span');
@@ -590,7 +602,7 @@
       if (getComputedStyle(b).overflow === 'visible') b.style.overflow = 'hidden';
       b.append(s);
       s.addEventListener('animationend', () => s.remove());
-    });
+    }, true);
   }
 
   /* ---------------- Cards: tilt, spotlight, unlock burst ---------------- */
@@ -604,6 +616,8 @@
       const x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
       c.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
       c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      /* Problem cards stay flat — no 3D rotation/roll on hover or click. */
+      if (c.classList.contains('problem-card')) return;
       c.style.transform = `perspective(900px) rotateX(${((0.5 - y) * 6).toFixed(2)}deg) rotateY(${((x - 0.5) * 7).toFixed(2)}deg) translateY(-4px)`;
     }, { passive: true });
     d.addEventListener('pointerout', e => {
@@ -614,11 +628,16 @@
         c.style.removeProperty('--my');
       }
     });
+  }
+
+  /* Same unlock burst on every button, nav control, stat card, and card link. */
+  function pressFx() {
     d.addEventListener('pointerdown', e => {
-      const c = e.target.closest && e.target.closest('.content-card, .stat-card, .contact-item, .solved-item');
-      if (!c || reduced() || e.target.closest('a, button')) return;
+      if (reduced() || (e.button !== undefined && e.button !== 0)) return;
+      const c = pressTarget(e);
+      if (!c) return;
       play(c, e);
-    });
+    }, true);
   }
 
   function play(c, e) {
@@ -966,6 +985,7 @@
   revealInit();
   dynamicCards();
   cards();
+  pressFx();
   splitter();
   palette();
   konami();
