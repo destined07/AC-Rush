@@ -223,6 +223,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/fx.css">
 </head>
 <body>
     <header>
@@ -246,21 +247,56 @@
 
     <main>
         <div class="container">
-            <div class="hero-aurora aurora-container">
+            <div class="hero-aurora aurora-container" id="hero" data-rail="Hero">
                 <div class="aurora-bg">
                     <div class="aurora-glow"></div>
                 </div>
-                <div class="hero-content">
-                    <div class="hero-aurora-badge">
-                        <span class="badge-dot"></span>
-                        Competitive Programming & DSA Platform
+                <div class="hero-grid">
+                    <div class="hero-content">
+                        <div class="hero-aurora-badge">
+                            <span class="badge-dot"></span>
+                            Competitive Programming & DSA Platform
+                        </div>
+                        <h1 id="hero-title">Master Algorithms, One Problem at a Time</h1>
+                        <p>Solve challenging coding problems, explore real-time code execution, and level up your problem-solving skills.</p>
+                        <div class="hero-type" aria-live="off">
+                            <span class="tw-prefix">execute in</span><span id="hero-rotator" class="tw-word">C++</span>
+                        </div>
+                        <div class="hero-cta">
+                            <a href="#problems" class="btn btn-primary">Start Solving</a>
+                            <a href="/about" class="btn btn-secondary">Explore AC-Rush</a>
+                        </div>
                     </div>
-                    <h1>Master Algorithms, One Problem at a Time</h1>
-                    <p>Solve challenging coding problems, explore real-time code execution, and level up your problem-solving skills.</p>
+                    <div class="lang-scene" id="langScene" aria-hidden="true">
+                        <div class="lang-sky"></div>
+                        <div class="lang-tilt">
+                            <div class="lang-orbits">
+                                <div class="lang-orbit o1"><i></i><i></i></div>
+                                <div class="lang-orbit o2"><i></i></div>
+                                <div class="lang-orbit o3"><i></i></div>
+                            </div>
+                            <div class="lang-stage">
+                                <div class="lang-chip c1">#include &lt;bits/stdc++.h&gt;</div>
+                                <div class="lang-chip c2">int main()</div>
+                                <div class="lang-chip c3">def solve():</div>
+                                <div class="lang-chip c4">public class Main</div>
+                                <div class="lang-block cpp" data-depth="14">
+                                    <div class="lang-face"><span>C++</span><small>primary engine</small></div>
+                                </div>
+                                <div class="lang-block py" data-depth="10">
+                                    <div class="lang-face"><span>Python</span></div>
+                                </div>
+                                <div class="lang-block java" data-depth="10">
+                                    <div class="lang-face"><span>Java</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lang-caption"><i></i>3 languages · live execution</div>
+                    </div>
                 </div>
             </div>
 
-            <div class="filters">
+            <div class="filters" id="filters" data-rail="Filters">
                 <div class="filter-group">
                     <label class="filter-label">Difficulty</label>
                     <select id="difficultyFilter" class="form-input">
@@ -290,7 +326,7 @@
 
             <div id="problemCount" class="problem-count"></div>
 
-            <div class="problems-grid" id="problemsContainer">
+            <div class="problems-grid" id="problemsContainer" data-rail="Problems">
                 <div class="loading">Loading problems...</div>
             </div>
         </div>
@@ -375,5 +411,6 @@
             if (header) header.classList.toggle('scrolled', window.scrollY > 10);
         });
     </script>
+    <script src="/fx.js" defer></script>
 </body>
 </html>

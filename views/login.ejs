@@ -6,6 +6,7 @@
     <title>Login - AC-Rush</title>
     <meta name="description" content="Log in to AC-Rush — your premium competitive programming and DSA practice platform.">
     <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/fx.css">
 </head>
 <body>
     <header>
@@ -63,6 +64,35 @@
                 <p>
                     From arrays and trees to dynamic programming and graphs — build the foundation that top engineers rely on.
                 </p>
+                <div class="hero-type hero-type--auth" aria-live="off">
+                    <span class="tw-prefix">execute in</span><span id="hero-rotator" class="tw-word">C++</span>
+                </div>
+                <div class="lang-scene lang-scene--auth" id="langScene" aria-hidden="true">
+                    <div class="lang-sky"></div>
+                    <div class="lang-tilt">
+                        <div class="lang-orbits">
+                            <div class="lang-orbit o1"><i></i><i></i></div>
+                            <div class="lang-orbit o2"><i></i></div>
+                            <div class="lang-orbit o3"><i></i></div>
+                        </div>
+                        <div class="lang-stage">
+                            <div class="lang-chip c1">#include &lt;bits/stdc++.h&gt;</div>
+                            <div class="lang-chip c2">int main()</div>
+                            <div class="lang-chip c3">def solve():</div>
+                            <div class="lang-chip c4">public class Main</div>
+                            <div class="lang-block cpp" data-depth="14">
+                                <div class="lang-face"><span>C++</span><small>primary engine</small></div>
+                            </div>
+                            <div class="lang-block py" data-depth="10">
+                                <div class="lang-face"><span>Python</span></div>
+                            </div>
+                            <div class="lang-block java" data-depth="10">
+                                <div class="lang-face"><span>Java</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lang-caption"><i></i>3 languages · live execution</div>
+                </div>
                 <div class="inspire-quote">
                     "The best way to learn algorithms is to solve problems. The best way to solve problems is to practice deliberately."
                 </div>
@@ -117,5 +147,6 @@
             if (header) header.classList.toggle('scrolled', window.scrollY > 10);
         });
     </script>
+    <script src="/fx.js" defer></script>
 </body>
 </html>
