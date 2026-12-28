@@ -414,6 +414,7 @@
 
   /* ---------------- Ambient ---------------- */
   function ambient() {
+    if (location.pathname.indexOf('/problem/') === 0) return;
     if (d.querySelector('.ax-side')) return;
     ['l', 'r'].forEach(s => {
       const b = d.createElement('div');

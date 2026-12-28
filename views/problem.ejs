@@ -5,682 +5,435 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Problem - AC-Rush</title>
     <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/fx.css">
+    <script>try{if(sessionStorage.getItem('ac-nav')==='1')document.documentElement.classList.add('ac-arriving');}catch(e){}</script>
     <style>
-        main {
-            padding: 24px 0;
-            min-height: calc(100vh - 140px);
-        }
-
-        .back-btn {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 14px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 24px;
-            transition: var(--transition);
-        }
-
-        .back-btn:hover {
-            color: var(--accent);
-        }
-
-        .workspace {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            height: calc(100vh - 200px);
-        }
-
-        .problem-panel, .editor-panel {
-            display: flex;
-            flex-direction: column;
-            background-color: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            box-shadow: var(--shadow-md);
-            transition: var(--transition);
-        }
-
-        .panel-header {
-            background-color: var(--bg-tertiary);
-            padding: 14px 20px;
-            border-bottom: 1px solid var(--border);
-            font-weight: 600;
-            font-size: 14px;
-            letter-spacing: 0.02em;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-        }
-
-        .panel-content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 24px;
-        }
-
-        .editor-body {
-            flex: 1;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
-        }
-
-        .problem-title {
-            font-size: 22px;
-            font-weight: 700;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .difficulty {
-            display: inline-block;
-            padding: 3px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .difficulty.easy {
-            background-color: rgba(74, 222, 128, 0.12);
-            color: var(--success);
-        }
-
-        .difficulty.medium {
-            background-color: rgba(251, 191, 36, 0.12);
-            color: var(--warning);
-        }
-
-        .difficulty.hard {
-            background-color: rgba(248, 113, 113, 0.12);
-            color: var(--error);
-        }
-
-        .problem-section {
-            margin-bottom: 24px;
-        }
-
-        .section-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .problem-description {
-            color: var(--text-primary);
-            line-height: 1.8;
-            margin-bottom: 16px;
-            white-space: pre-wrap;
-            font-size: 14px;
-        }
-
-        .problem-description pre, .example-card pre {
-            background-color: var(--bg-primary) !important;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 16px;
-            overflow-x: auto;
-            position: relative;
-            margin-bottom: 16px;
-        }
-
-        .problem-description code, .problem-description pre, .example-card {
-            font-family: var(--font-mono);
-            font-size: 13px;
-        }
-        
-        .copy-btn {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            background-color: var(--accent-subtle);
-            color: var(--text-secondary);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 4px 8px;
-            font-size: 11px;
-            cursor: pointer;
-            opacity: 0;
-            transition: var(--transition);
-            font-family: var(--font-body);
-        }
-        
-        .problem-description pre:hover .copy-btn,
-        .example-card pre:hover .copy-btn {
-            opacity: 1;
-        }
-
-        .example-card pre .copy-btn {
-            font-family: var(--font-body);
-        }
-
-        .copy-btn:hover {
-            background-color: var(--text-secondary);
-            color: var(--bg-primary);
-        }
-
-        .example-card {
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 16px;
-            margin-bottom: 16px;
-            position: relative;
-        }
-
-        kbd {
-            background-color: var(--bg-tertiary);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 2px 6px;
-            font-family: var(--font-mono);
-            color: var(--text-primary);
-            font-size: 12px;
-        }
-
-        .example-label {
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-bottom: 12px;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            padding-bottom: 8px;
-        }
-
-        .io-block {
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 10px 14px;
-            font-family: var(--font-mono);
-            color: var(--text-primary);
-            font-size: 13px;
-            margin-top: 6px;
-            margin-bottom: 16px;
-            white-space: pre;
-            overflow-x: auto;
-            line-height: 1.5;
-        }
-
-        .io-section:last-child .io-block {
-            margin-bottom: 0;
-        }
-
-        .io-label {
-            font-weight: 600;
-            font-size: 12px;
-            color: var(--text-secondary);
-            letter-spacing: 0.02em;
-        }
-
-        .editor-controls {
-            display: flex;
-            gap: 8px;
-            padding: 12px 16px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .language-select {
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-            padding: 8px 12px;
-            border-radius: var(--radius);
-            font-size: 13px;
-            font-family: var(--font-body);
-            cursor: pointer;
-            outline: none;
-            transition: var(--transition);
-        }
-
-        .language-select:focus {
-            border-color: rgba(255,255,255,0.25);
-        }
-
-        .info-banner {
-            background-color: var(--accent-subtle);
-            color: var(--text-secondary);
-            padding: 8px 16px;
-            font-size: 12px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .code-editor-container {
-            display: flex;
-            background-color: var(--bg-primary);
-            border-top: 1px solid var(--border);
-            flex: 1;
-            min-height: 200px;
-            position: relative;
-            resize: vertical;
-            overflow: auto;
-            transition: box-shadow 0.2s ease;
-        }
-
-        .code-editor-container:focus-within {
-            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
-        }
-
-        #lineNumbers {
-            background-color: var(--bg-tertiary);
-            color: var(--text-muted);
-            font-family: var(--font-mono);
-            font-size: 13px;
-            padding: 16px 8px;
-            text-align: right;
-            user-select: none;
-            border-right: 1px solid var(--border);
-            min-width: 40px;
-            line-height: 1.6;
-            white-space: pre;
-            overflow: hidden;
-            flex: none;
-        }
-
-        #codeEditor {
-            font-family: var(--font-mono);
-            font-size: 13px;
-            background-color: transparent;
-            color: var(--text-primary);
-            border: none;
-            padding: 16px;
-            resize: none;
-            flex: 1;
-            tab-size: 4;
-            outline: none;
-            line-height: 1.6;
-            white-space: pre;
-            overflow: auto;
-        }
-
-        .stdin-section {
-            border-top: 1px solid var(--border);
-            padding: 8px 16px;
-        }
-
-        .stdin-label {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        #stdinInput {
-            width: 100%;
-            font-family: var(--font-mono);
-            font-size: 12px;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 8px;
-            resize: vertical;
-            min-height: 60px;
-            max-height: 120px;
-            outline: none;
-            transition: var(--transition);
-        }
-
-        #stdinInput:focus {
-            border-color: rgba(255,255,255,0.2);
-            box-shadow: 0 0 0 2px rgba(255,255,255,0.04);
-        }
-
-        .buttons {
-            display: flex;
-            gap: 8px;
-            padding: 12px 16px;
-            border-top: 1px solid var(--border);
-            flex-wrap: wrap;
-        }
-
-        button {
-            padding: 10px 16px;
-            border-radius: var(--radius);
-            border: none;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-            font-family: var(--font-body);
-            transition: var(--transition);
-            flex: 1;
-            min-width: 100px;
-        }
-
-        button:hover:not(:disabled) {
-            transform: translateY(-1px);
-        }
-
-        .btn-submit {
-            background-color: var(--accent);
-            color: var(--bg-primary);
-        }
-
-        .btn-submit:hover:not(:disabled) {
-            opacity: 0.85;
-            box-shadow: 0 4px 16px rgba(255, 255, 255, 0.1);
-        }
-
-        .btn-run {
-            background-color: var(--success);
-            color: var(--bg-primary);
-        }
-
-        .btn-run:hover:not(:disabled) {
-            box-shadow: 0 4px 12px rgba(74, 222, 128, 0.2);
-        }
-
-        .btn-hint {
-            background-color: var(--warning);
-            color: var(--bg-primary);
-        }
-
-        .btn-hint:hover:not(:disabled) {
-            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.2);
-        }
-
-        .btn-explain {
-            background-color: var(--bg-tertiary);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-        }
-
-        .btn-explain:hover:not(:disabled) {
-            border-color: var(--border-hover);
-            background-color: var(--accent-subtle);
-        }
-
-        button:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            transform: none !important;
-            box-shadow: none !important;
-        }
-
-        .output-section {
-            border-top: 1px solid var(--border);
-            padding: 12px 16px;
-            max-height: 250px;
-            overflow-y: auto;
-        }
-
-        .output {
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 12px;
-            font-family: var(--font-mono);
-            font-size: 12px;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-
-        .output.success {
-            border-left: 3px solid var(--success);
-        }
-
-        .output.error {
-            border-left: 3px solid var(--error);
-            color: var(--error);
-        }
-
-        .output.warning {
-            border-left: 3px solid var(--warning);
-            color: var(--warning);
-        }
-
-        .output.pending {
-            border-left: 3px solid var(--text-secondary);
-            color: var(--text-secondary);
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 3px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .status-accepted {
-            background-color: rgba(74, 222, 128, 0.12);
-            color: var(--success);
-        }
-
-        .status-wrong {
-            background-color: rgba(248, 113, 113, 0.12);
-            color: var(--error);
-        }
-
-        .status-pending {
-            background-color: rgba(251, 191, 36, 0.12);
-            color: var(--warning);
-        }
-
-        .loading-spinner {
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            border: 2px solid var(--border);
-            border-top-color: var(--text-secondary);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .ai-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .ai-container button {
-            min-width: 80px;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.85);
-            z-index: 2000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 28px;
-            max-width: 600px;
-            max-height: 80vh;
-            overflow-y: auto;
-            position: relative;
-            box-shadow: var(--shadow-lg);
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 24px;
-            cursor: pointer;
-            width: auto;
-            height: auto;
+        /* ── LeetCode-style workspace (loaded after fx.css so these rules win) ── */
+        html:has(body.problem-page) { background: #1a1a1a; }
+
+        body.problem-page {
+            --lc-bg: #1a1a1a;
+            --lc-panel: #282828;
+            --lc-panel-2: #303030;
+            --lc-editor: #1e1e1e;
+            --lc-border: #3e3e3e;
+            --lc-border-2: #4a4a4a;
+            --lc-text: #eff1f6;
+            --lc-text-2: #c9ccd1;
+            --lc-muted: #8c8c8c;
+            --lc-green: #2cbb5d;
+            --lc-orange: #ffa116;
+            --lc-red: #ef4743;
+            --lc-yellow: #ffc01e;
+            --lc-blue: #5b9bff;
+            margin: 0;
             padding: 0;
-            min-width: 0;
-            flex: none;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: var(--lc-bg) !important;
+            color: var(--lc-text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Noto Sans", Helvetica, Arial, sans-serif;
         }
 
-        .modal-close:hover {
-            color: var(--accent);
-        }
+        body.problem-page::before,
+        body.problem-page::after { display: none !important; }
+        body.problem-page .scroll-progress,
+        body.problem-page .to-top,
+        body.problem-page .ax-side,
+        body.problem-page .ax-embers,
+        body.problem-page .side-rail { display: none !important; }
 
-        .modal-title {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 16px;
-            padding-right: 24px;
+        body.problem-page *::-webkit-scrollbar { width: 10px; height: 10px; }
+        body.problem-page *::-webkit-scrollbar-track { background: transparent; }
+        body.problem-page *::-webkit-scrollbar-thumb {
+            background: #4a4a4a; border-radius: 5px;
+            border: 2px solid transparent; background-clip: padding-box;
         }
+        body.problem-page *::-webkit-scrollbar-thumb:hover { background: #5e5e5e; background-clip: padding-box; }
 
-        .modal-text {
-            font-size: 14px;
-            line-height: 1.8;
-            color: var(--text-primary);
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-
-        /* ── LeetCode-style polish: tabs, meta, nav, submissions, result panel ── */
-        .problem-header {
+        /* ── Top bar ── */
+        .lc-topbar {
+            flex: 0 0 48px;
+            height: 48px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            padding: 0 16px 0 12px;
-            text-transform: none;
+            gap: 14px;
+            padding: 0 18px;
+            background: #262626;
+            border-bottom: 1px solid var(--lc-border);
+            position: relative;
+            z-index: 50;
         }
-
-        .panel-tabs {
-            display: flex;
+        .lc-topbar-left { display: flex; align-items: center; gap: 22px; min-width: 0; }
+        .lc-brand {
+            font-family: var(--font-brand);
+            font-size: 11px;
+            line-height: 1;
+            color: #7db4ff;
+            text-decoration: none;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            text-shadow: 0 0 16px rgba(79, 140, 255, 0.45);
+        }
+        .lc-brand:hover { color: #fff; }
+        .lc-nav { display: flex; align-items: center; gap: 20px; height: 48px; }
+        .lc-nav a {
+            position: relative;
+            display: inline-flex;
             align-items: center;
-            gap: 2px;
+            height: 48px;
+            color: #b3b3b3;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: color 0.15s;
+            white-space: nowrap;
         }
+        .lc-nav a:hover { color: #fff; }
+        .lc-nav a.is-active { color: var(--lc-text); }
+        .lc-nav a.is-active::after {
+            content: "";
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 2px;
+            background: var(--lc-orange);
+        }
+        .lc-topbar-right { display: flex; align-items: center; gap: 8px; flex: none; }
+        .lc-user-chip {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 4px 8px; border-radius: 6px;
+            color: #d6d6d6; text-decoration: none; font-size: 13px; font-weight: 500;
+            transition: background 0.15s, color 0.15s;
+        }
+        .lc-user-chip:hover { background: #333; color: #fff; }
+        .lc-avatar {
+            width: 26px; height: 26px; border-radius: 50%;
+            display: grid; place-items: center;
+            background: linear-gradient(135deg, #4f8cff, #2f6dff);
+            color: #fff; font-size: 12px; font-weight: 700;
+        }
+        .lc-top-btn {
+            display: inline-flex; align-items: center; height: 30px;
+            padding: 0 12px; border-radius: 6px;
+            color: #d6d6d6; text-decoration: none; font-size: 12.5px; font-weight: 500;
+            transition: background 0.15s, color 0.15s;
+        }
+        .lc-top-btn:hover { background: #333; color: #fff; }
+        .lc-top-primary { background: var(--lc-green); color: #fff; font-weight: 600; }
+        .lc-top-primary:hover { background: #25a850; color: #fff; }
 
-        .panel-tab {
-            flex: none;
+        /* ── Main split workspace ── */
+        body.problem-page main {
+            flex: 1;
+            min-height: 0;
+            height: auto;
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: none !important;
+        }
+        body.problem-page .workspace {
+            display: grid !important;
+            grid-template-columns: minmax(280px, var(--split, 48%)) 14px minmax(340px, 1fr) !important;
+            gap: 0 !important;
+            width: 100%;
+            height: 100% !important;
+            min-height: 0 !important;
+            margin: 0;
+            max-width: none;
+        }
+        body.problem-page .problem-panel,
+        body.problem-page .editor-panel {
+            display: flex;
+            flex-direction: column;
             min-width: 0;
+            min-height: 0;
+            height: 100%;
+            background: var(--lc-panel) !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: hidden;
+        }
+        body.problem-page .editor-panel { background: var(--lc-editor) !important; }
+
+        /* Resizer */
+        body.problem-page .ws-resizer::before {
+            width: 1px;
+            background: linear-gradient(180deg, transparent, #343434 12%, #343434 88%, transparent);
+            box-shadow: none;
+        }
+        body.problem-page .ws-resizer:hover::before,
+        body.problem-page .ws-resizer.is-dragging::before,
+        body.problem-page .ws-resizer:focus-visible::before {
+            width: 2px; background: var(--lc-blue); box-shadow: none;
+        }
+        body.problem-page .ws-grip {
+            background: repeating-linear-gradient(180deg, rgba(180, 180, 180, 0.5) 0 2px, transparent 2px 7px);
+            opacity: 0.4;
+        }
+        body.problem-page .ws-resizer:hover .ws-grip,
+        body.problem-page .ws-resizer.is-dragging .ws-grip { opacity: 0.9; }
+        body.problem-page .ws-reset {
+            background: #2a2a2a; border: 1px solid var(--lc-border-2); color: #b3b3b3;
+            box-shadow: none; border-radius: 50%;
+        }
+        body.problem-page .ws-reset:hover { color: #fff; border-color: #666; box-shadow: none; }
+
+        /* ── Left pane: problem ── */
+        body.problem-page .problem-header {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            height: 41px;
+            min-height: 41px;
+            padding: 0 14px 0 8px !important;
+            background: var(--lc-panel) !important;
+            border-bottom: 1px solid var(--lc-border) !important;
+            border-radius: 0 !important;
+            color: var(--lc-text) !important;
+            font-family: inherit !important;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: normal !important;
+            text-transform: none !important;
+        }
+        .panel-tabs { display: flex; align-items: stretch; gap: 2px; height: 100%; }
+        body.problem-page .panel-tab {
+            flex: none;
             width: auto;
-            background: transparent;
+            min-width: 0;
+            height: 100%;
+            padding: 0 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent !important;
             border: none;
             border-bottom: 2px solid transparent;
-            border-radius: 0;
-            color: var(--text-muted);
-            padding: 14px 10px;
+            border-radius: 0 !important;
+            color: var(--lc-muted);
+            font-family: inherit;
             font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 0.01em;
+            font-weight: 500;
+            letter-spacing: normal;
+            text-transform: none;
             cursor: pointer;
-            transition: color 0.2s, border-color 0.2s;
+            box-shadow: none !important;
+            transition: color 0.15s, border-color 0.15s;
         }
-
-        .panel-tab:hover:not(:disabled) {
-            color: var(--text-primary);
-            transform: none;
-        }
-
-        .panel-tab.is-active {
-            color: var(--text-primary);
-            border-bottom-color: var(--blue-2, var(--accent));
-        }
-
-        .panel-header small {
+        body.problem-page .panel-tab:hover:not(:disabled) { color: var(--lc-text); transform: none; }
+        body.problem-page .panel-tab.is-active { color: var(--lc-text); border-bottom-color: var(--lc-orange); }
+        #problemNumberLabel {
+            color: var(--lc-muted);
+            font-family: var(--font-mono);
             font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 0.06em;
-            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.02em;
             white-space: nowrap;
         }
 
-        .problem-heading {
+        body.problem-page .panel-content {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 20px 28px 30px !important;
+            background: var(--lc-panel);
+        }
+        body.problem-page .submissions-panel[hidden],
+        body.problem-page #problemContent[hidden] { display: none !important; }
+
+        .problem-heading { margin: 0 0 16px; }
+        body.problem-page .problem-title {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0;
+            color: var(--lc-text) !important;
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.35;
+            letter-spacing: -0.01em;
+        }
+        .problem-number {
+            color: var(--lc-muted);
+            font-family: inherit;
+            font-size: 20px;
+            font-weight: 500;
+        }
+        body.problem-page .problem-submeta {
             display: flex;
             align-items: center;
-            gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-
-        .problem-number {
-            font-family: var(--font-mono);
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .problem-heading .problem-title {
+            gap: 8px;
+            margin-top: 10px;
             margin-bottom: 0;
-            font-size: 22px;
-            line-height: 1.3;
+            color: var(--lc-muted);
+            font-size: 12px;
         }
-
+        body.problem-page .difficulty {
+            display: inline-block;
+            padding: 0;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            font-family: inherit !important;
+            font-size: 13px !important;
+            font-weight: 600;
+            letter-spacing: 0;
+            text-transform: none;
+            box-shadow: none;
+        }
+        body.problem-page .difficulty.easy { color: var(--lc-green) !important; }
+        body.problem-page .difficulty.medium { color: var(--lc-orange) !important; }
+        body.problem-page .difficulty.hard { color: var(--lc-red) !important; }
         .solved-pill {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 3px 10px;
-            border-radius: 20px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(44, 187, 93, 0.12);
+            color: var(--lc-green);
             font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            background-color: rgba(74, 222, 128, 0.12);
-            color: var(--success);
+            font-weight: 600;
+            letter-spacing: 0.02em;
         }
-
-        .solved-pill[hidden] {
-            display: none;
-        }
-
-        .problem-submeta {
-            display: flex;
+        .solved-pill[hidden] { display: none !important; }
+        .meta-solved { color: var(--lc-green); font-size: 12px; }
+        body.problem-page .tag {
+            display: inline-flex;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .tag {
-            background-color: var(--accent-subtle);
-            color: var(--text-secondary);
-            padding: 3px 10px;
-            border-radius: 4px;
-            font-size: 11px;
+            padding: 4px 10px !important;
+            border: none !important;
+            border-radius: 999px !important;
+            background: #303030 !important;
+            color: #c5c5c5 !important;
+            font-family: inherit !important;
+            font-size: 11.5px !important;
             font-weight: 500;
+            line-height: 1.2;
+            text-transform: none;
+            letter-spacing: 0.01em;
         }
 
-        .meta-solved {
-            color: var(--success);
-            font-size: 12px;
+        body.problem-page .problem-description {
+            margin: 14px 0 0;
+            color: var(--lc-text-2) !important;
+            font-size: 14.5px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
+        .problem-section { margin-top: 20px; }
+        .section-title {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--lc-text) !important;
+            font-family: inherit !important;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+        .constraints-block {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            border: none;
+            color: var(--lc-text-2);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .example-card {
+            position: relative;
+            margin: 12px 0 0 !important;
+            padding: 14px 16px !important;
+            background: #2f2f2f !important;
+            border: none !important;
+            border-radius: 8px !important;
+            color: var(--lc-text-2) !important;
+            font-family: inherit !important;
+        }
+        .example-label {
+            margin: 0 0 8px;
+            padding: 0;
+            border: none;
+            color: var(--lc-text) !important;
+            font-family: inherit !important;
+            font-size: 13.5px !important;
+            font-weight: 600;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+        .io-section { margin-bottom: 8px; }
+        .io-section:last-child { margin-bottom: 0; }
+        .io-label {
+            color: var(--lc-text) !important;
+            font-family: inherit !important;
+            font-size: 13.5px;
+            font-weight: 600;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+        .io-block {
+            position: relative;
+            display: block;
+            margin: 0;
+            padding: 2px 0 0 !important;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            color: var(--lc-text-2) !important;
+            font-family: var(--font-mono) !important;
+            font-size: 13px !important;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            overflow-x: auto;
+        }
+        .example-card .problem-description {
+            margin: 2px 0 0;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--lc-text-2) !important;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 2px 7px;
+            background: #3a3a3a !important;
+            color: #d6d6d6 !important;
+            border: 1px solid #4a4a4a !important;
+            border-radius: 5px;
+            font-family: inherit !important;
+            font-size: 10.5px;
+            font-weight: 500;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.15s, background 0.15s;
+        }
+        .io-block:hover .copy-btn,
+        .io-block:focus-within .copy-btn { opacity: 1; }
+        .copy-btn:hover { background: #4a4a4a !important; color: #fff !important; }
 
         .problem-nav {
             display: flex;
             gap: 10px;
-            margin-top: 26px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border);
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid var(--lc-border);
         }
-
         .problem-nav-link {
             flex: 1;
             min-width: 0;
@@ -688,494 +441,628 @@
             flex-direction: column;
             gap: 4px;
             padding: 10px 12px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            background-color: var(--bg-secondary);
-            color: var(--text-secondary);
+            background: #303030;
+            border: 1px solid var(--lc-border);
+            border-radius: 8px;
+            color: var(--lc-text-2);
             text-decoration: none;
-            transition: var(--transition);
+            transition: background 0.15s, border-color 0.15s;
         }
-
-        .problem-nav-link:hover {
-            border-color: var(--border-hover);
-            color: var(--text-primary);
-        }
-
-        .problem-nav-link.nav-next {
-            text-align: right;
-            align-items: flex-end;
-        }
-
+        .problem-nav-link:hover { background: #363636; border-color: #5a5a5a; color: #fff; }
+        .problem-nav-link.nav-next { text-align: right; align-items: flex-end; }
         .problem-nav-link .nav-dir {
+            color: var(--lc-muted);
             font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
+            font-weight: 600;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            color: var(--text-muted);
         }
-
         .problem-nav-link .nav-title {
             max-width: 100%;
-            font-size: 12px;
+            color: var(--lc-text);
+            font-size: 12.5px;
             font-weight: 600;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .problem-nav-spacer { flex: 1; }
 
-        .problem-nav-spacer {
-            flex: 1;
-        }
-
-        #problemContent[hidden],
-        #submissionsPanel[hidden] {
-            display: none;
-        }
-
+        /* Submissions tab */
         .submissions-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; margin-bottom: 14px;
+        }
+        .submissions-title { color: var(--lc-text); font-size: 15px; font-weight: 600; }
+        .sub-list { display: flex; flex-direction: column; gap: 8px; }
+        .sub-item {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px;
+            padding: 12px 14px;
+            background: #303030;
+            border: 1px solid var(--lc-border);
+            border-radius: 8px;
+        }
+        .sub-status { font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .sub-status.accepted { color: var(--lc-green); }
+        .sub-status.wrong { color: var(--lc-red); }
+        .sub-meta {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+            color: var(--lc-muted); font-family: var(--font-mono); font-size: 11.5px;
+        }
+        body.problem-page .sub-restore {
+            margin-left: auto; flex: none; min-width: 0; width: auto;
+            padding: 5px 10px;
+            background: #3a3a3a !important; color: #d6d6d6 !important;
+            border: 1px solid #4a4a4a !important; border-radius: 6px;
+            font-family: inherit; font-size: 11.5px; font-weight: 500;
+            cursor: pointer;
+        }
+        body.problem-page .sub-restore:hover:not(:disabled) {
+            background: #464646 !important; color: #fff !important; transform: none;
+        }
+        .sub-empty { padding: 30px 0; text-align: center; color: var(--lc-muted); font-size: 13px; }
+        .sub-note { margin-top: 12px; color: #6e6e6e; font-size: 11.5px; }
+
+        /* ── Right pane: editor ── */
+        .editor-toolbar {
+            flex: 0 0 40px;
+            height: 40px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 14px;
+            padding: 0 10px 0 12px;
+            background: var(--lc-panel);
+            border-bottom: 1px solid var(--lc-border);
+        }
+        body.problem-page .language-select {
+            appearance: none;
+            -webkit-appearance: none;
+            min-width: 96px;
+            padding: 6px 26px 6px 10px !important;
+            background-color: #3a3a3a !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23b3b3b3' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 9px center !important;
+            color: var(--lc-text) !important;
+            border: 1px solid transparent !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            font-size: 12.5px !important;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            transition: background-color 0.15s;
+        }
+        body.problem-page .language-select:hover { background-color: #464646 !important; }
+        body.problem-page .language-select:focus-visible { outline: 2px solid var(--lc-blue); outline-offset: 1px; }
+        body.problem-page .language-select option { background: #2b2b2b; color: var(--lc-text); }
+        .tool-group { display: flex; align-items: center; gap: 2px; }
+        body.problem-page .tool-btn {
+            flex: none; width: auto; min-width: 0;
+            padding: 5px 8px !important;
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            border-radius: 6px !important;
+            color: var(--lc-muted) !important;
+            font-family: inherit !important;
+            font-size: 12px !important;
+            font-weight: 500;
+            letter-spacing: normal !important;
+            text-transform: none !important;
+            box-shadow: none !important;
+            cursor: pointer;
+        }
+        body.problem-page .tool-btn:hover:not(:disabled) {
+            background: #3a3a3a !important; color: var(--lc-text) !important; transform: none;
         }
 
-        .submissions-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .sub-list {
+        .editor-body {
+            flex: 1;
+            min-height: 0;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            overflow: hidden;
         }
-
-        .sub-item {
+        .code-editor-container {
+            flex: 1 1 auto;
+            min-height: 140px;
             display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            padding: 12px 14px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            background-color: var(--bg-secondary);
+            overflow: hidden;
+            background: var(--lc-editor) !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            resize: none;
         }
-
-        .sub-status {
-            font-size: 13px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .sub-status.accepted {
-            color: var(--success);
-        }
-
-        .sub-status.wrong {
-            color: var(--error);
-        }
-
-        .sub-meta {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            color: var(--text-muted);
-            font-size: 11px;
-            font-family: var(--font-mono);
-        }
-
-        .sub-restore {
-            margin-left: auto;
+        .code-editor-container:focus-within { box-shadow: none !important; }
+        #lineNumbers {
             flex: none;
-            min-width: 0;
-            width: auto;
-            padding: 6px 10px;
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            background-color: var(--bg-tertiary);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-        }
-
-        .sub-restore:hover:not(:disabled) {
-            color: var(--text-primary);
-            border-color: var(--border-hover);
-        }
-
-        .sub-empty {
-            padding: 26px 0;
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 13px;
-        }
-
-        .sub-note {
-            margin-top: 10px;
-            color: var(--text-muted);
-            font-size: 11px;
-        }
-
-        .tool-btn {
-            flex: none;
-            min-width: 0;
-            width: auto;
-            padding: 8px 12px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-        }
-
-        .tool-btn:hover:not(:disabled) {
-            color: var(--text-primary);
-            border-color: var(--border-hover);
-            transform: translateY(-1px);
-        }
-
-        .editor-controls {
-            justify-content: space-between;
-        }
-
-        .tool-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .editor-status {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            padding: 6px 16px;
-            border-top: 1px solid var(--border);
-            background-color: var(--bg-tertiary);
-            color: var(--text-muted);
+            min-width: 44px;
+            padding: 14px 10px 14px 12px;
+            background: var(--lc-editor) !important;
+            color: #6e7681 !important;
+            border-right: none !important;
             font-family: var(--font-mono);
-            font-size: 11px;
+            font-size: 13px;
+            line-height: 1.55;
+            text-align: right;
+            white-space: pre;
+            overflow: hidden;
+            user-select: none;
+        }
+        body.problem-page textarea#codeEditor {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            padding: 14px 16px 14px 8px;
+            background: transparent !important;
+            color: #e6edf3 !important;
+            border: none !important;
+            outline: none;
+            box-shadow: none !important;
+            resize: none;
+            font-family: var(--font-mono) !important;
+            font-size: 13px;
+            line-height: 1.55;
+            tab-size: 4;
+            white-space: pre;
+            overflow: auto;
+            caret-color: #fff;
         }
 
-        .editor-status span:first-child {
-            color: var(--text-secondary);
+        /* Console */
+        .console-panel {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            max-height: 42%;
+            min-height: 96px;
+            background: var(--lc-panel);
+            border-top: 1px solid var(--lc-border);
         }
-
-        .output-section {
-            padding: 12px 16px;
-            max-height: 320px;
+        .console-tabs {
+            flex: 0 0 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            padding: 0 10px;
+            border-bottom: 1px solid var(--lc-border);
         }
+        body.problem-page .console-tab {
+            flex: none; width: auto; min-width: 0;
+            height: 100%;
+            padding: 0 10px;
+            display: inline-flex; align-items: center; gap: 6px;
+            background: transparent !important;
+            border: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 0 !important;
+            color: var(--lc-muted);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            letter-spacing: normal;
+            text-transform: none;
+            cursor: pointer;
+            box-shadow: none !important;
+        }
+        body.problem-page .console-tab:hover:not(:disabled) { color: var(--lc-text); transform: none; }
+        body.problem-page .console-tab.is-active { color: var(--lc-text); border-bottom-color: var(--lc-orange); }
+        body.problem-page .console-tab:disabled { opacity: 0.4; cursor: default; }
+        .console-tabs-spacer { flex: 1; }
+        .console-hint { color: #6e6e6e; font-family: var(--font-mono); font-size: 10.5px; white-space: nowrap; }
+        .console-body { min-height: 0; overflow: auto; }
+        #testcasePanel { flex: 1 1 auto; padding: 10px 14px 12px; }
+        #testcasePanel[hidden] { display: none !important; }
+        .stdin-label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--lc-muted) !important;
+            font-family: inherit !important;
+            font-size: 12px !important;
+            font-weight: 500;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+        body.problem-page #stdinInput {
+            width: 100%;
+            height: 74px;
+            min-height: 54px;
+            max-height: 150px;
+            resize: vertical;
+            padding: 9px 10px;
+            background: #1e1e1e !important;
+            border: 1px solid var(--lc-border) !important;
+            border-radius: 6px !important;
+            color: var(--lc-text) !important;
+            font-family: var(--font-mono) !important;
+            font-size: 12.5px;
+            line-height: 1.5;
+            outline: none;
+            box-shadow: none !important;
+        }
+        body.problem-page #stdinInput:focus { border-color: var(--lc-blue) !important; }
 
+        body.problem-page .output-section {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto !important;
+            padding: 0 !important;
+            max-height: none !important;
+            border: none !important;
+            background: var(--lc-panel);
+        }
+        body.problem-page .output-section::before { display: none !important; content: none !important; }
         .output-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 10px;
+            padding: 8px 14px 0;
+            margin: 0;
         }
-
         .output-heading {
+            color: var(--lc-muted);
             font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.07em;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-        }
-
-        .output-head-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .output-meta {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .output-close {
-            flex: none;
-            min-width: 0;
-            width: 24px;
-            height: 24px;
-            padding: 0;
-            display: grid;
-            place-items: center;
-            border: 1px solid transparent;
-            border-radius: 6px;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 16px;
-            line-height: 1;
-        }
-
-        .output-close:hover:not(:disabled) {
-            color: var(--text-primary);
-            background-color: var(--bg-tertiary);
-            border-color: var(--border);
-            transform: none;
-        }
-
-        .result-banner {
-            display: flex;
-            align-items: baseline;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .result-status {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            line-height: 1.2;
-        }
-
-        .result-status.accepted {
-            color: var(--success);
-        }
-
-        .result-status.wrong {
-            color: var(--error);
-        }
-
-        .result-sub {
-            color: var(--text-muted);
-            font-size: 12px;
-        }
-
-        .result-stats {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-        }
-
-        .result-stat {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            min-width: 88px;
-            padding: 7px 11px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background-color: var(--bg-secondary);
-        }
-
-        .result-stat-label {
-            font-size: 10px;
+            font-weight: 600;
             letter-spacing: 0.06em;
             text-transform: uppercase;
-            color: var(--text-muted);
         }
-
-        .result-stat strong {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-primary);
+        .output-head-right { display: flex; align-items: center; gap: 8px; }
+        .output-meta { color: var(--lc-muted); font-family: var(--font-mono); font-size: 11px; }
+        body.problem-page .output-close {
+            flex: none; width: 24px; height: 24px; min-width: 0;
+            padding: 0; display: grid; place-items: center;
+            background: transparent !important; border: none !important; border-radius: 5px;
+            color: var(--lc-muted) !important;
+            font-size: 17px; line-height: 1; cursor: pointer; box-shadow: none !important;
         }
-
-        .test-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 10px;
+        body.problem-page .output-close:hover:not(:disabled) { background: #3a3a3a !important; color: #fff !important; transform: none; }
+        body.problem-page #output {
+            margin: 0;
+            padding: 10px 14px 16px !important;
+            max-height: none !important;
+            overflow: visible;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            color: var(--lc-text) !important;
+            font-family: inherit !important;
+            font-size: 13px !important;
+            line-height: 1.55;
+            white-space: normal;
+            word-break: normal;
         }
+        body.problem-page .output.error { color: var(--lc-red) !important; }
+        body.problem-page .output.warning { color: var(--lc-yellow) !important; }
+        body.problem-page .output.pending { color: var(--lc-muted) !important; }
 
+        .loading-spinner {
+            display: inline-block;
+            width: 13px; height: 13px;
+            margin-right: 6px;
+            vertical-align: -2px;
+            border: 2px solid #4a4a4a;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .result-banner { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+        .result-status { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+        .result-status.accepted { color: var(--lc-green); }
+        .result-status.wrong { color: var(--lc-red); }
+        .result-sub { color: var(--lc-muted); font-size: 12.5px; }
+        .result-stats { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 10px; }
+        .result-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 0; border: none; background: transparent; }
+        .result-stat-label { color: var(--lc-muted); font-size: 11px; letter-spacing: 0; text-transform: none; }
+        .result-stat strong { color: var(--lc-text); font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+        .test-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
         .test-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
+            display: inline-flex; align-items: center; gap: 4px;
             padding: 4px 9px;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background-color: var(--bg-secondary);
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-secondary);
+            border: 1px solid var(--lc-border);
+            border-radius: 6px;
+            background: #303030;
+            color: var(--lc-text-2);
+            font-size: 11.5px; font-weight: 500;
         }
-
-        .test-chip.pass {
-            color: var(--success);
-            border-color: rgba(74, 222, 128, 0.35);
-        }
-
-        .test-chip.fail {
-            color: var(--error);
-            border-color: rgba(248, 113, 113, 0.35);
-        }
-
+        .test-chip.pass { color: var(--lc-green); border-color: rgba(44, 187, 93, 0.35); background: rgba(44, 187, 93, 0.08); }
+        .test-chip.fail { color: var(--lc-red); border-color: rgba(239, 71, 67, 0.35); background: rgba(239, 71, 67, 0.08); }
         .failed-case {
-            margin-top: 12px;
-            padding: 10px 12px;
-            border: 1px solid rgba(248, 113, 113, 0.28);
-            border-radius: var(--radius);
-            background-color: rgba(248, 113, 113, 0.05);
+            margin-top: 14px;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 8px;
+            background: #303030;
         }
-
         .failed-case-title {
-            margin-bottom: 8px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: var(--error);
+            margin-bottom: 10px;
+            color: var(--lc-red);
+            font-size: 12px; font-weight: 600;
+            letter-spacing: 0; text-transform: none;
         }
-
         .failed-row + .failed-row,
-        .run-block + .run-block {
-            margin-top: 8px;
-        }
-
+        .run-block + .run-block { margin-top: 10px; }
         .failed-label {
             margin-bottom: 4px;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: var(--text-muted);
+            color: var(--lc-muted);
+            font-size: 11px; font-weight: 600;
+            letter-spacing: 0; text-transform: none;
         }
-
         .failed-pre {
             margin: 0;
-            max-height: 140px;
+            max-height: 150px;
             overflow: auto;
             padding: 8px 10px;
-            border: 1px solid var(--border);
+            border: none;
             border-radius: 6px;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
+            background: #1e1e1e;
+            color: var(--lc-text);
             font-family: var(--font-mono);
-            font-size: 12px;
+            font-size: 12.5px;
             line-height: 1.5;
             white-space: pre-wrap;
             word-break: break-word;
         }
+        .run-block { margin-top: 12px; }
 
-        .run-block {
-            margin-top: 12px;
+        /* Bottom action bar */
+        .editor-actions {
+            flex: 0 0 auto;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 0 14px;
+            background: var(--lc-panel);
+            border-top: 1px solid var(--lc-border);
         }
+        .editor-status {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: var(--lc-muted);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        .editor-status span:first-child { color: var(--lc-text-2); }
+        .action-buttons { display: flex; align-items: center; gap: 8px; flex: none; }
+        body.problem-page .btn-run,
+        body.problem-page .btn-submit {
+            flex: none;
+            width: auto;
+            min-width: 66px;
+            height: 32px;
+            padding: 0 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            font-size: 12.5px !important;
+            font-weight: 600;
+            letter-spacing: normal !important;
+            text-transform: none !important;
+            box-shadow: none !important;
+            cursor: pointer;
+            transition: background-color 0.15s, opacity 0.15s;
+        }
+        body.problem-page .btn-run {
+            background: #3a3a3a !important;
+            color: var(--lc-text) !important;
+            border: 1px solid var(--lc-border-2) !important;
+        }
+        body.problem-page .btn-run:hover:not(:disabled) { background: #464646 !important; transform: none; box-shadow: none !important; }
+        body.problem-page .btn-submit {
+            background: var(--lc-green) !important;
+            color: #fff !important;
+            border: 1px solid var(--lc-green) !important;
+        }
+        body.problem-page .btn-submit:hover:not(:disabled) { background: #25a850 !important; transform: none; box-shadow: none !important; }
+        body.problem-page .btn-submit::before,
+        body.problem-page .btn-run::before { display: none !important; }
+        body.problem-page button:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 
+        /* Modal */
+        body.problem-page .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.72);
+            align-items: center;
+            justify-content: center;
+        }
+        body.problem-page .modal.active { display: flex; }
+        body.problem-page .modal-content {
+            position: relative;
+            width: min(640px, 100%);
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 22px 24px;
+            background: var(--lc-panel) !important;
+            border: 1px solid var(--lc-border) !important;
+            border-radius: 10px !important;
+            color: var(--lc-text);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6) !important;
+        }
+        body.problem-page .modal-title {
+            margin-bottom: 12px;
+            padding-right: 28px;
+            color: var(--lc-text) !important;
+            font-size: 17px;
+            font-weight: 600;
+        }
+        body.problem-page .modal-text {
+            color: var(--lc-text-2) !important;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        body.problem-page .modal-close {
+            position: absolute;
+            top: 12px; right: 12px;
+            width: 28px; height: 28px; min-width: 0;
+            padding: 0;
+            display: grid; place-items: center;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            color: var(--lc-muted) !important;
+            font-size: 22px; line-height: 1;
+            cursor: pointer;
+        }
+        body.problem-page .modal-close:hover { background: #3a3a3a; color: #fff !important; }
+
+        /* ── Responsive ── */
         @media (max-width: 1024px) {
-            .workspace {
-                grid-template-columns: 1fr;
-                height: auto;
-            }
-
-            .problem-panel, .editor-panel {
-                max-height: 540px;
-            }
+            body.problem-page { display: block; height: auto; min-height: 100dvh; overflow: auto; }
+            body.problem-page main { height: auto; }
+            body.problem-page .workspace { display: flex !important; flex-direction: column; height: auto !important; }
+            body.problem-page .ws-resizer { display: none !important; }
+            body.problem-page .problem-panel { height: auto; max-height: none; }
+            body.problem-page .problem-panel .panel-content { overflow: visible; }
+            body.problem-page .editor-panel { height: 82vh; min-height: 560px; max-height: none; }
+            body.problem-page .lc-topbar { position: sticky; top: 0; }
+        }
+        @media (max-width: 640px) {
+            .lc-topbar { padding: 0 10px; gap: 8px; }
+            .lc-brand { font-size: 9.5px; }
+            .lc-topbar-left { gap: 12px; }
+            .lc-nav { gap: 12px; }
+            .lc-nav a { font-size: 12px; }
+            .lc-nav a:not(.is-active) { display: none; }
+            .lc-username { display: none; }
+            body.problem-page .panel-content { padding: 16px 16px 24px !important; }
+            body.problem-page .problem-title { font-size: 19px; }
+            #problemNumberLabel { display: none; }
+            .console-hint, .status-hide-sm { display: none; }
+            .editor-status { gap: 10px; }
+            .editor-actions { padding: 0 10px; }
+            body.problem-page .btn-run, body.problem-page .btn-submit { padding: 0 12px; min-width: 56px; }
+            .lc-top-btn { padding: 0 9px; }
         }
     </style>
-    <link rel="stylesheet" href="/fx.css">
-    <script>try{if(sessionStorage.getItem('ac-nav')==='1')document.documentElement.classList.add('ac-arriving');}catch(e){}</script>
 </head>
-<body>
-    <header>
-        <div class="container">
-            <div class="header-content">
-                <a href="/" class="logo">AC-Rush</a>
-                <nav>
-                    <a href="/">Problems</a>
-                    <% if (typeof user !== 'undefined' && user) { %>
-                        <a href="/profile" class="nav-btn nav-btn-outline">Profile</a>
-                    <% } else { %>
-                        <a href="/login" class="nav-btn nav-btn-outline">Log In</a>
-                    <% } %>
-                </nav>
+<body class="problem-page">
+    <div class="lc-topbar">
+        <div class="lc-topbar-left">
+            <a href="/" class="lc-brand">AC-RUSH</a>
+            <div class="lc-nav" role="navigation" aria-label="Primary">
+                <a href="/" class="is-active">Problems</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
             </div>
         </div>
-    </header>
+        <div class="lc-topbar-right">
+            <% if (typeof user !== 'undefined' && user) { %>
+                <a href="/profile" class="lc-user-chip" title="Profile">
+                    <span class="lc-avatar"><%= (user.username || 'U').charAt(0).toUpperCase() %></span>
+                    <span class="lc-username"><%= user.username %></span>
+                </a>
+            <% } else { %>
+                <a href="/login" class="lc-top-btn">Log In</a>
+                <a href="/signup" class="lc-top-btn lc-top-primary">Sign Up</a>
+            <% } %>
+        </div>
+    </div>
 
     <main>
-        <div class="container">
-            <a href="/" class="back-btn">← Back to Problems</a>
+        <div class="workspace" id="workspace">
+            <div class="problem-panel">
+                <div class="panel-header problem-header">
+                    <div class="panel-tabs" role="tablist" aria-label="Problem panels">
+                        <button type="button" class="panel-tab is-active" id="tabDescription" role="tab" aria-selected="true" aria-controls="problemContent">Description</button>
+                        <button type="button" class="panel-tab" id="tabSubmissions" role="tab" aria-selected="false" aria-controls="submissionsPanel">Submissions</button>
+                    </div>
+                    <span id="problemNumberLabel"></span>
+                </div>
+                <div class="panel-content" id="problemContent" role="tabpanel" aria-labelledby="tabDescription">
+                    <div style="text-align: center; color: var(--lc-muted); padding: 30px 0;">Loading problem...</div>
+                </div>
+                <div class="panel-content submissions-panel" id="submissionsPanel" role="tabpanel" aria-labelledby="tabSubmissions" hidden>
+                    <div class="submissions-head">
+                        <span class="submissions-title">My Submissions</span>
+                        <button type="button" class="tool-btn" id="btnRefreshSubs">Refresh</button>
+                    </div>
+                    <div id="submissionList" class="sub-list"><div class="sub-empty">Loading submissions...</div></div>
+                    <div class="sub-note" id="submissionNote"></div>
+                </div>
+            </div>
 
-            <div class="workspace" id="workspace">
-                <div class="problem-panel">
-                    <div class="panel-header problem-header">
-                        <div class="panel-tabs" role="tablist" aria-label="Problem panels">
-                            <button type="button" class="panel-tab is-active" id="tabDescription" role="tab" aria-selected="true" aria-controls="problemContent">Description</button>
-                            <button type="button" class="panel-tab" id="tabSubmissions" role="tab" aria-selected="false" aria-controls="submissionsPanel">Submissions</button>
-                        </div>
-                        <small id="problemNumberLabel"></small>
-                    </div>
-                    <div class="panel-content" id="problemContent" role="tabpanel" aria-labelledby="tabDescription">
-                        <div style="text-align: center; color: var(--text-muted);">Loading...</div>
-                    </div>
-                    <div class="panel-content submissions-panel" id="submissionsPanel" role="tabpanel" aria-labelledby="tabSubmissions" hidden>
-                        <div class="submissions-head">
-                            <span class="submissions-title">My Submissions</span>
-                            <button type="button" class="tool-btn" id="btnRefreshSubs">Refresh</button>
-                        </div>
-                        <div id="submissionList" class="sub-list"><div class="sub-empty">Loading submissions...</div></div>
-                        <div class="sub-note" id="submissionNote"></div>
+            <div class="ws-resizer" id="wsResizer" role="separator" aria-orientation="vertical" aria-label="Resize problem and editor panels" tabindex="0" title="Drag to resize · double-click to reset">
+                <span class="ws-grip" aria-hidden="true"></span>
+                <button type="button" class="ws-reset" id="wsReset" aria-label="Reset panel widths" title="Reset split">⟲</button>
+            </div>
+
+            <div class="editor-panel">
+                <div class="editor-toolbar">
+                    <select id="languageSelect" class="language-select" aria-label="Programming language">
+                        <option value="python">Python</option>
+                        <option value="cpp">C++</option>
+                        <option value="java">Java</option>
+                    </select>
+                    <div class="tool-group">
+                        <button type="button" class="tool-btn" id="btnResetCode" title="Reset editor to starter code">Reset</button>
+                        <button type="button" class="tool-btn" id="btnCopyCode" title="Copy current code">Copy</button>
+                        <button type="button" class="tool-btn" onclick="getHint()" title="Get a hint">Hint</button>
+                        <button type="button" class="tool-btn" onclick="explainCode()" title="Explain current code">Explain</button>
                     </div>
                 </div>
 
-                <div class="ws-resizer" id="wsResizer" role="separator" aria-orientation="vertical" aria-label="Resize problem and editor panels" tabindex="0" title="Drag to resize · double-click to reset">
-                    <span class="ws-grip" aria-hidden="true"></span>
-                    <button type="button" class="ws-reset" id="wsReset" aria-label="Reset panel widths" title="Reset split">⟲</button>
-                </div>
+                <div class="editor-body">
+                    <div class="code-editor-container">
+                        <div id="lineNumbers" aria-hidden="true">1</div>
+                        <textarea id="codeEditor" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Code editor" placeholder="Write your solution here..."></textarea>
+                    </div>
 
-                <div class="editor-panel">
-                    <div class="panel-header"><span>Code Editor</span><small>cpp · py · java</small></div>
-                    <div class="editor-body">
-                        <div class="info-banner">
-                            Write your <strong>full program</strong> here (include main function). Read from <strong>stdin</strong>, print to <strong>stdout</strong>.
+                    <div class="console-panel">
+                        <div class="console-tabs" role="tablist" aria-label="Console">
+                            <button type="button" class="console-tab is-active" id="consoleTabTestcase" role="tab" aria-selected="true" aria-controls="testcasePanel">Testcase</button>
+                            <button type="button" class="console-tab" id="consoleTabResult" role="tab" aria-selected="false" aria-controls="outputSection" disabled>Test Result</button>
+                            <span class="console-tabs-spacer"></span>
+                            <span class="console-hint">Alt+Enter run · Ctrl/Cmd+Enter submit</span>
                         </div>
-                        <div class="editor-controls">
-                            <select id="languageSelect" class="language-select" aria-label="Programming language">
-                                <option value="python">Python</option>
-                                <option value="cpp">C++</option>
-                                <option value="java">Java</option>
-                            </select>
-                            <div class="tool-group">
-                                <button type="button" class="tool-btn" id="btnCopyCode" title="Copy current code">Copy</button>
-                                <button type="button" class="tool-btn" id="btnResetCode" title="Reset editor to starter code">Reset</button>
+                        <div id="testcasePanel" class="console-body" role="tabpanel" aria-labelledby="consoleTabTestcase">
+                            <label for="stdinInput" class="stdin-label">Custom Input (stdin)</label>
+                            <textarea id="stdinInput" placeholder="Enter your test input here..." spellcheck="false"></textarea>
+                        </div>
+                        <div id="outputSection" class="output-section console-body" role="tabpanel" aria-labelledby="consoleTabResult" style="display: none;">
+                            <div class="output-head">
+                                <span class="output-heading" id="outputHeading">Test Result</span>
+                                <div class="output-head-right">
+                                    <span class="output-meta" id="outputMeta"></span>
+                                    <button type="button" class="output-close" id="btnCloseOutput" aria-label="Close result panel" title="Close">&times;</button>
+                                </div>
                             </div>
-                        </div>
-                        <div class="code-editor-container">
-                            <div id="lineNumbers">1</div>
-                            <textarea id="codeEditor" spellcheck="false" wrap="off" placeholder="Write your full program here (include main function)"></textarea>
-                        </div>
-
-                        <div class="stdin-section">
-                            <div class="stdin-label">Custom Input (stdin) — used only for "Run Code"</div>
-                            <textarea id="stdinInput" placeholder="Enter your test input here..."></textarea>
+                            <div id="output" class="output"></div>
                         </div>
                     </div>
+                </div>
 
+                <div class="editor-actions">
                     <div class="editor-status" aria-hidden="true">
                         <span id="editorPos">Ln 1, Col 1</span>
                         <span id="editorLangLabel">Python</span>
-                        <span>Spaces: 4</span>
-                        <span>UTF-8</span>
+                        <span class="status-hide-sm">Spaces: 4</span>
+                        <span class="status-hide-sm">UTF-8</span>
                     </div>
-
-                    <div class="buttons">
-                        <button type="button" class="btn-run" id="btnRun" onclick="runCode()" title="Run code (Alt+Enter)">Run Code</button>
+                    <div class="action-buttons">
+                        <button type="button" class="btn-run" id="btnRun" onclick="runCode()" title="Run code (Alt+Enter)">Run</button>
                         <button type="button" class="btn-submit" id="btnSubmit" onclick="submitCode()" title="Submit (Ctrl/Cmd+Enter)">Submit</button>
-                        <div class="ai-container">
-                            <button type="button" class="btn-hint" onclick="getHint()">Hint</button>
-                            <button type="button" class="btn-explain" onclick="explainCode()">Explain</button>
-                        </div>
-                    </div>
-
-                    <div id="outputSection" class="output-section" style="display: none;">
-                        <div class="output-head">
-                            <span class="output-heading" id="outputHeading">Test Result</span>
-                            <div class="output-head-right">
-                                <span class="output-meta" id="outputMeta"></span>
-                                <button type="button" class="output-close" id="btnCloseOutput" aria-label="Close result panel" title="Close">&times;</button>
-                            </div>
-                        </div>
-                        <div id="output" class="output"></div>
                     </div>
                 </div>
             </div>
@@ -1184,17 +1071,11 @@
 
     <div id="modal" class="modal">
         <div class="modal-content">
-            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close modal">&times;</button>
             <div class="modal-title" id="modalTitle">Modal</div>
             <div class="modal-text" id="modalText"></div>
         </div>
     </div>
-
-    <footer>
-        <div class="container">
-            <p>&copy; 2024 AC-Rush. Master algorithms, one problem at a time.</p>
-        </div>
-    </footer>
 
     <script>
         const problemId = window.location.pathname.split('/').pop();
@@ -1210,6 +1091,7 @@
         let codeLoadToken = 0;
         let submissionsLoaded = false;
         let sessionSubmissions = [];
+        let hasResult = false;
 
         const editor = document.getElementById('codeEditor');
         const lineNumbers = document.getElementById('lineNumbers');
@@ -1275,7 +1157,7 @@
             } catch (error) {
                 console.error('Error loading problem:', error);
                 document.getElementById('problemContent').innerHTML =
-                    '<p style="color: var(--error);">Failed to load problem</p>';
+                    '<p style="color: var(--lc-red);">Failed to load problem</p>';
             }
         }
 
@@ -1293,40 +1175,33 @@
 
             let html = `
                 <div class="problem-heading">
-                    <span class="problem-number">${problem.number ? problem.number + '.' : '#'}</span>
-                    <div class="problem-title">${escapeHtml(problem.title)}</div>
-                    <span class="difficulty ${escapeHtml(difficultyClass)}">${escapeHtml(problem.difficulty)}</span>
-                    <span class="solved-pill" id="solvedPill"${problem.solved ? '' : ' hidden'}>✓ Solved</span>
-                </div>
-                <div class="problem-submeta">
-                    ${problem.category ? `<span class="tag">${escapeHtml(problem.category)}</span>` : ''}
-                    ${tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
-                    ${problem.solved ? '<span class="meta-solved">You have solved this problem.</span>' : ''}
+                    <h1 class="problem-title"><span class="problem-number">${problem.number ? problem.number + '.' : '#'}</span>${escapeHtml(problem.title)}</h1>
+                    <div class="problem-submeta">
+                        <span class="difficulty ${escapeHtml(difficultyClass)}">${escapeHtml(problem.difficulty)}</span>
+                        <span class="solved-pill" id="solvedPill"${problem.solved ? '' : ' hidden'}>✓ Solved</span>
+                        ${problem.category ? `<span class="tag">${escapeHtml(problem.category)}</span>` : ''}
+                        ${tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
+                        ${problem.solved ? '<span class="meta-solved">You have solved this problem.</span>' : ''}
+                    </div>
                 </div>
 
-                <div class="problem-section">
-                    <span class="section-title">Description</span>
-                    <div class="problem-description">${escapeHtml(problem.description)}</div>
-                </div>
+                <div class="problem-description">${escapeHtml(problem.description)}</div>
             `;
 
             if (problem.constraints) {
                 html += `
                 <div class="problem-section">
                     <span class="section-title">Constraints</span>
-                    <div class="problem-description">${escapeHtml(problem.constraints)}</div>
+                    <pre class="constraints-block">${escapeHtml(problem.constraints)}</pre>
                 </div>`;
             }
 
-            html += `
-                <div class="problem-section">
-                    <span class="section-title">Examples</span>
-            `;
-
-            (problem.examples || []).forEach((example, index) => {
-                html += `
+            if (Array.isArray(problem.examples) && problem.examples.length) {
+                html += `<div class="problem-section"><span class="section-title">Examples</span>`;
+                problem.examples.forEach((example, index) => {
+                    html += `
                     <div class="example-card">
-                        <div class="example-label">Example ${index + 1}</div>
+                        <div class="example-label">Example ${index + 1}:</div>
                         <div class="io-section">
                             <div class="io-label">Input:</div>
                             <pre class="io-block">${escapeHtml(example.input)}</pre>
@@ -1338,13 +1213,12 @@
                         ${example.explanation ? `
                         <div class="io-section">
                             <div class="io-label">Explanation:</div>
-                            <div class="problem-description" style="margin-bottom: 0; margin-top: 6px;">${escapeHtml(example.explanation)}</div>
+                            <div class="problem-description">${escapeHtml(example.explanation)}</div>
                         </div>` : ''}
-                    </div>
-                `;
-            });
-
-            html += `</div>`;
+                    </div>`;
+                });
+                html += `</div>`;
+            }
 
             if (problem.prev || problem.next) {
                 html += `<div class="problem-nav">`;
@@ -1461,6 +1335,25 @@
             setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
         });
 
+        // ─── Console tabs ───
+        const consoleTabTestcase = document.getElementById('consoleTabTestcase');
+        const consoleTabResult = document.getElementById('consoleTabResult');
+        const testcasePanel = document.getElementById('testcasePanel');
+        const outputSection = document.getElementById('outputSection');
+
+        function setConsoleTab(tab) {
+            const showResult = tab === 'result' && hasResult;
+            testcasePanel.hidden = showResult;
+            outputSection.style.display = showResult ? 'block' : 'none';
+            consoleTabTestcase.classList.toggle('is-active', !showResult);
+            consoleTabResult.classList.toggle('is-active', showResult);
+            consoleTabTestcase.setAttribute('aria-selected', String(!showResult));
+            consoleTabResult.setAttribute('aria-selected', String(showResult));
+        }
+
+        consoleTabTestcase.addEventListener('click', () => setConsoleTab('testcase'));
+        consoleTabResult.addEventListener('click', () => { if (hasResult) setConsoleTab('result'); });
+
         // ─── Run code (custom input, raw output) ───
         async function runCode() {
             if (busy) return;
@@ -1475,7 +1368,7 @@
 
             busy = true;
             setButtonsDisabled(true);
-            showOutput('<span class="loading-spinner"></span> Running code...', 'pending', { heading: 'Run Result' });
+            showOutput('<span class="loading-spinner"></span>Running code...', 'pending', { heading: 'Run Result' });
 
             try {
                 const response = await fetch('/api/submissions/run', {
@@ -1503,7 +1396,6 @@
         }
 
         function renderRunResult(data) {
-            const ok = data.status === 'Accepted';
             let html = `
                 <div class="result-banner">
                     <span class="result-status ${statusClass(data.status)}">${escapeHtml(data.status || 'Unknown')}</span>
@@ -1546,7 +1438,7 @@
 
             busy = true;
             setButtonsDisabled(true);
-            showOutput('<span class="loading-spinner"></span> Judging against hidden test cases...', 'pending', { heading: 'Submission Result' });
+            showOutput('<span class="loading-spinner"></span>Judging against hidden test cases...', 'pending', { heading: 'Submission Result' });
 
             try {
                 const response = await fetch('/api/submissions/submit', {
@@ -1649,16 +1541,26 @@
             problem.solved = true;
             const pill = document.getElementById('solvedPill');
             if (pill) pill.hidden = false;
+            if (!document.querySelector('.meta-solved')) {
+                const submeta = document.querySelector('.problem-submeta');
+                if (submeta) {
+                    const meta = document.createElement('span');
+                    meta.className = 'meta-solved';
+                    meta.textContent = 'You have solved this problem.';
+                    submeta.appendChild(meta);
+                }
+            }
         }
 
         function showOutput(html, type = 'pending', opts = {}) {
-            const section = document.getElementById('outputSection');
+            hasResult = true;
+            consoleTabResult.disabled = false;
             const outputDiv = document.getElementById('output');
             outputDiv.className = `output ${type}`;
             outputDiv.innerHTML = html;
             document.getElementById('outputHeading').textContent = opts.heading || 'Test Result';
             document.getElementById('outputMeta').textContent = opts.meta || '';
-            section.style.display = 'block';
+            setConsoleTab('result');
         }
 
         function setButtonsDisabled(disabled) {
@@ -1667,7 +1569,7 @@
         }
 
         document.getElementById('btnCloseOutput').addEventListener('click', () => {
-            document.getElementById('outputSection').style.display = 'none';
+            setConsoleTab('testcase');
         });
 
         // ─── Problem tabs + submissions history ───
@@ -1765,7 +1667,7 @@
 
         // ─── AI features ───
         async function getHint() {
-            showOutput('<span class="loading-spinner"></span> Generating hint...', 'pending', { heading: 'Hint' });
+            showOutput('<span class="loading-spinner"></span>Generating hint...', 'pending', { heading: 'Hint' });
             try {
                 const response = await fetch('/api/ai/hint', {
                     method: 'POST',
@@ -1774,7 +1676,7 @@
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Failed to generate hint');
-                document.getElementById('outputSection').style.display = 'none';
+                setConsoleTab('testcase');
                 showModal('Hint', data.hint);
             } catch (error) {
                 showOutput(`Error: ${escapeHtml(error.message)}`, 'error', { heading: 'Hint' });
@@ -1788,7 +1690,7 @@
                 return;
             }
 
-            showOutput('<span class="loading-spinner"></span> Generating explanation...', 'pending', { heading: 'Explanation' });
+            showOutput('<span class="loading-spinner"></span>Generating explanation...', 'pending', { heading: 'Explanation' });
             try {
                 const response = await fetch('/api/ai/explain', {
                     method: 'POST',
@@ -1797,7 +1699,7 @@
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Failed to generate explanation');
-                document.getElementById('outputSection').style.display = 'none';
+                setConsoleTab('testcase');
                 showModal('Code Explanation', data.explanation);
             } catch (error) {
                 showOutput(`Error: ${escapeHtml(error.message)}`, 'error', { heading: 'Explanation' });
@@ -1874,11 +1776,6 @@
                 e.preventDefault();
                 submitCode();
             }
-        });
-
-        window.addEventListener('scroll', () => {
-            const header = document.querySelector('header');
-            if (header) header.classList.toggle('scrolled', window.scrollY > 10);
         });
 
         loadProblem();

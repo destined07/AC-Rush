@@ -38,6 +38,14 @@ mongoose.connect(process.env.MONGODB_URI)
       if (problemCount === 0) {
         await Problem.insertMany(sampleProblems);
         console.log(`Seeded ${sampleProblems.length} default problems`);
+      } else {
+        // Refresh default starter templates so deployed databases drop old pre-filled solutions.
+        await Problem.bulkWrite(sampleProblems.map(problem => ({
+          updateOne: {
+            filter: { title: problem.title },
+            update: { $set: { starterCode: problem.starterCode } }
+          }
+        })));
       }
     } catch (seedErr) {
       console.error('Problem seed initialization error:', seedErr);
