@@ -577,7 +577,7 @@
   }
 
   /* Interactive elements that receive the site-wide press ripple + unlock burst. */
-  const PRESS_SEL = 'button, a.btn, a.nav-btn, a.back-btn, a.logo, header nav a, a.auth-alt-btn, a.auth-guest-link, .auth-switch a, .btn, .nav-btn, .back-btn, .auth-submit-btn, .btn-run, .btn-submit, .btn-hint, .btn-explain, .to-top, .copy-btn, .ws-reset, .problem-card, .stat-card, .content-card, .contact-item, .solved-item';
+  const PRESS_SEL = 'button, a.btn, a.nav-btn, a.back-btn, a.logo, header nav a, a.auth-alt-btn, a.auth-guest-link, .auth-switch a, .btn, .nav-btn, .back-btn, .auth-submit-btn, .btn-run, .btn-submit, .btn-hint, .btn-explain, .to-top, .copy-btn, .ws-reset, .problem-card, .problem-nav-link, .stat-card, .content-card, .contact-item, .solved-item';
 
   function pressTarget(e) {
     if (!e.target || !e.target.closest) return null;
@@ -629,22 +629,25 @@
     });
   }
 
-  /* Same unlock burst on every button, nav control, stat card, and card link. */
+  /* Same unlock burst on every button, nav control, stat card, and card link.
+     Problem cards get the white ripple + expanding rings only — no sweep/spark lights. */
   function pressFx() {
     d.addEventListener('pointerdown', e => {
       if (reduced() || (e.button !== undefined && e.button !== 0)) return;
       const c = pressTarget(e);
       if (!c) return;
-      play(c, e);
+      play(c, e, c.classList.contains('problem-card'));
     }, true);
   }
 
-  function play(c, e) {
+  function play(c, e, rippleOnly = false) {
     const r = c.getBoundingClientRect();
     const x = clamp(e.clientX - r.left, 0, r.width), y = clamp(e.clientY - r.top, 0, r.height);
     if (getComputedStyle(c).position === 'static') c.style.position = 'relative';
     c.style.transform = '';
-    c.classList.remove('ax-unlocking'); void c.offsetWidth; c.classList.add('ax-unlocking');
+    c.classList.remove('ax-unlocking', 'is-soft'); void c.offsetWidth;
+    c.classList.add('ax-unlocking');
+    if (rippleOnly) c.classList.add('is-soft');
     const fx = [];
     ['a', 'b'].forEach(k => {
       const ring = d.createElement('span');
@@ -653,21 +656,23 @@
       ring.style.setProperty('--y', y + 'px');
       fx.push(ring);
     });
-    const scan = d.createElement('span');
-    scan.className = 'ax-scan';
-    fx.push(scan);
-    for (let n = 0; n < 12; n++) {
-      const s = d.createElement('span');
-      const a = (n / 12) * Math.PI * 2, dist = 40 + Math.random() * 55;
-      s.className = 'ax-spark';
-      s.style.setProperty('--x', x + 'px');
-      s.style.setProperty('--y', y + 'px');
-      s.style.setProperty('--sx', Math.cos(a) * dist + 'px');
-      s.style.setProperty('--sy', Math.sin(a) * dist + 'px');
-      fx.push(s);
+    if (!rippleOnly) {
+      const scan = d.createElement('span');
+      scan.className = 'ax-scan';
+      fx.push(scan);
+      for (let n = 0; n < 12; n++) {
+        const s = d.createElement('span');
+        const a = (n / 12) * Math.PI * 2, dist = 40 + Math.random() * 55;
+        s.className = 'ax-spark';
+        s.style.setProperty('--x', x + 'px');
+        s.style.setProperty('--y', y + 'px');
+        s.style.setProperty('--sx', Math.cos(a) * dist + 'px');
+        s.style.setProperty('--sy', Math.sin(a) * dist + 'px');
+        fx.push(s);
+      }
     }
     fx.forEach(f => c.append(f));
-    setTimeout(() => { fx.forEach(f => f.remove()); c.classList.remove('ax-unlocking'); }, 900);
+    setTimeout(() => { fx.forEach(f => f.remove()); c.classList.remove('ax-unlocking', 'is-soft'); }, 900);
   }
 
   /* ---------------- Workspace split (LeetCode-style resizable panels) ---------------- */

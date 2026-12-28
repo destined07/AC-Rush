@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Submission from '../models/Submission.js';
 import Problem from '../models/Problem.js';
 import User from '../models/User.js';
@@ -53,6 +54,9 @@ router.post('/submit', async (req, res) => {
     let finalOutput = '';
     let finalError = '';
     let maxTime = 0;
+    let maxMemory = 0;
+    let failedTest = null;
+    const tests = [];
 
     for (let i = 0; i < hiddenTests.length; i++) {
       const tc = hiddenTests[i];
@@ -65,30 +69,45 @@ router.post('/submit', async (req, res) => {
       } catch (execErr) {
         finalStatus = 'Runtime Error';
         finalError = execErr.message;
+        failedTest = { index: i + 1, input: stdin, expected: expectedOutput, error: finalError };
+        tests.push({ index: i + 1, passed: false, status: 'Runtime Error' });
         break;
       }
 
       maxTime = Math.max(maxTime, result.executionTime || 0);
+      maxMemory = Math.max(maxMemory, result.memory || 0);
 
       if (result.status === 'Compilation Error') {
         finalStatus = 'Compilation Error';
         finalError = result.error || 'Compilation failed';
+        failedTest = { index: i + 1, input: stdin, expected: expectedOutput, error: finalError };
+        tests.push({ index: i + 1, passed: false, status: 'Compilation Error' });
         break;
       }
 
       if (result.status === 'Runtime Error') {
         finalStatus = 'Runtime Error';
         finalError = result.error || 'Runtime error occurred';
+        failedTest = { index: i + 1, input: stdin, expected: expectedOutput, actual: result.output || '', error: finalError };
+        tests.push({ index: i + 1, passed: false, status: 'Runtime Error' });
         break;
       }
 
       const cmp = compareOutput(result.output, expectedOutput);
       if (cmp.passed) {
         passedCount++;
+        tests.push({ index: i + 1, passed: true, status: 'Accepted' });
       } else {
         finalStatus = 'Wrong Answer';
         finalOutput = result.output || '';
         finalError = `Test ${i + 1}: expected "${cmp.normalizedExpected}", got "${cmp.normalizedActual}"`;
+        failedTest = {
+          index: i + 1,
+          input: stdin,
+          expected: cmp.normalizedExpected,
+          actual: cmp.normalizedActual
+        };
+        tests.push({ index: i + 1, passed: false, status: 'Wrong Answer' });
         break;
       }
     }
@@ -97,10 +116,12 @@ router.post('/submit', async (req, res) => {
       finalStatus = 'Accepted';
       finalOutput = 'All tests passed!';
       finalError = '';
+      failedTest = null;
     }
 
     const submission = new Submission({
       problemId,
+      userId: req.user?.id || null,
       code,
       language,
       status: finalStatus,
@@ -108,7 +129,8 @@ router.post('/submit', async (req, res) => {
       totalTests: hiddenTests.length,
       output: finalOutput,
       error: finalError,
-      executionTime: maxTime
+      executionTime: maxTime,
+      memory: maxMemory
     });
     await submission.save();
 
@@ -135,10 +157,31 @@ router.post('/submit', async (req, res) => {
       totalTests: hiddenTests.length,
       output: finalOutput,
       error: finalError,
-      executionTime: maxTime
+      failedTest,
+      tests,
+      executionTime: maxTime,
+      memory: maxMemory
     });
   } catch (error) {
     console.error('Submit error:', error.message);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/problem/:problemId', async (req, res) => {
+  try {
+    if (!req.user || !req.user.id) {
+      return res.json({ submissions: [] });
+    }
+    if (!mongoose.isValidObjectId(req.params.problemId)) {
+      return res.status(400).json({ error: 'Invalid problem id' });
+    }
+    const submissions = await Submission.find({ problemId: req.params.problemId, userId: req.user.id })
+      .sort({ createdAt: -1 })
+      .limit(25)
+      .lean();
+    res.json({ submissions });
+  } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });

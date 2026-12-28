@@ -156,8 +156,13 @@
             font-family: var(--font-body);
         }
         
-        .problem-description pre:hover .copy-btn {
+        .problem-description pre:hover .copy-btn,
+        .example-card pre:hover .copy-btn {
             opacity: 1;
+        }
+
+        .example-card pre .copy-btn {
+            font-family: var(--font-body);
         }
 
         .copy-btn:hover {
@@ -280,7 +285,10 @@
             user-select: none;
             border-right: 1px solid var(--border);
             min-width: 40px;
-            line-height: inherit;
+            line-height: 1.6;
+            white-space: pre;
+            overflow: hidden;
+            flex: none;
         }
 
         #codeEditor {
@@ -294,9 +302,9 @@
             flex: 1;
             tab-size: 4;
             outline: none;
-            line-height: inherit;
+            line-height: 1.6;
             white-space: pre;
-            overflow: hidden;
+            overflow: auto;
         }
 
         .stdin-section {
@@ -551,6 +559,508 @@
             word-break: break-word;
         }
 
+        /* ── LeetCode-style polish: tabs, meta, nav, submissions, result panel ── */
+        .problem-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 0 16px 0 12px;
+            text-transform: none;
+        }
+
+        .panel-tabs {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .panel-tab {
+            flex: none;
+            min-width: 0;
+            width: auto;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            color: var(--text-muted);
+            padding: 14px 10px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .panel-tab:hover:not(:disabled) {
+            color: var(--text-primary);
+            transform: none;
+        }
+
+        .panel-tab.is-active {
+            color: var(--text-primary);
+            border-bottom-color: var(--blue-2, var(--accent));
+        }
+
+        .panel-header small {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .problem-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .problem-number {
+            font-family: var(--font-mono);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .problem-heading .problem-title {
+            margin-bottom: 0;
+            font-size: 22px;
+            line-height: 1.3;
+        }
+
+        .solved-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background-color: rgba(74, 222, 128, 0.12);
+            color: var(--success);
+        }
+
+        .solved-pill[hidden] {
+            display: none;
+        }
+
+        .problem-submeta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .tag {
+            background-color: var(--accent-subtle);
+            color: var(--text-secondary);
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .meta-solved {
+            color: var(--success);
+            font-size: 12px;
+        }
+
+        .problem-nav {
+            display: flex;
+            gap: 10px;
+            margin-top: 26px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .problem-nav-link {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .problem-nav-link:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .problem-nav-link.nav-next {
+            text-align: right;
+            align-items: flex-end;
+        }
+
+        .problem-nav-link .nav-dir {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .problem-nav-link .nav-title {
+            max-width: 100%;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .problem-nav-spacer {
+            flex: 1;
+        }
+
+        #problemContent[hidden],
+        #submissionsPanel[hidden] {
+            display: none;
+        }
+
+        .submissions-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .submissions-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .sub-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sub-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background-color: var(--bg-secondary);
+        }
+
+        .sub-status {
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .sub-status.accepted {
+            color: var(--success);
+        }
+
+        .sub-status.wrong {
+            color: var(--error);
+        }
+
+        .sub-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-family: var(--font-mono);
+        }
+
+        .sub-restore {
+            margin-left: auto;
+            flex: none;
+            min-width: 0;
+            width: auto;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .sub-restore:hover:not(:disabled) {
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        .sub-empty {
+            padding: 26px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .sub-note {
+            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .tool-btn {
+            flex: none;
+            min-width: 0;
+            width: auto;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        .tool-btn:hover:not(:disabled) {
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+            transform: translateY(-1px);
+        }
+
+        .editor-controls {
+            justify-content: space-between;
+        }
+
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .editor-status {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 6px 16px;
+            border-top: 1px solid var(--border);
+            background-color: var(--bg-tertiary);
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .editor-status span:first-child {
+            color: var(--text-secondary);
+        }
+
+        .output-section {
+            padding: 12px 16px;
+            max-height: 320px;
+        }
+
+        .output-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .output-heading {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .output-head-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .output-meta {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .output-close {
+            flex: none;
+            min-width: 0;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .output-close:hover:not(:disabled) {
+            color: var(--text-primary);
+            background-color: var(--bg-tertiary);
+            border-color: var(--border);
+            transform: none;
+        }
+
+        .result-banner {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .result-status {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .result-status.accepted {
+            color: var(--success);
+        }
+
+        .result-status.wrong {
+            color: var(--error);
+        }
+
+        .result-sub {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .result-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 88px;
+            padding: 7px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--bg-secondary);
+        }
+
+        .result-stat-label {
+            font-size: 10px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .result-stat strong {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .test-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .test-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-secondary);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .test-chip.pass {
+            color: var(--success);
+            border-color: rgba(74, 222, 128, 0.35);
+        }
+
+        .test-chip.fail {
+            color: var(--error);
+            border-color: rgba(248, 113, 113, 0.35);
+        }
+
+        .failed-case {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border: 1px solid rgba(248, 113, 113, 0.28);
+            border-radius: var(--radius);
+            background-color: rgba(248, 113, 113, 0.05);
+        }
+
+        .failed-case-title {
+            margin-bottom: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--error);
+        }
+
+        .failed-row + .failed-row,
+        .run-block + .run-block {
+            margin-top: 8px;
+        }
+
+        .failed-label {
+            margin-bottom: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .failed-pre {
+            margin: 0;
+            max-height: 140px;
+            overflow: auto;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .run-block {
+            margin-top: 12px;
+        }
+
         @media (max-width: 1024px) {
             .workspace {
                 grid-template-columns: 1fr;
@@ -558,7 +1068,7 @@
             }
 
             .problem-panel, .editor-panel {
-                max-height: 500px;
+                max-height: 540px;
             }
         }
     </style>
@@ -588,9 +1098,23 @@
 
             <div class="workspace" id="workspace">
                 <div class="problem-panel">
-                    <div class="panel-header"><span>Problem Details</span><small>description</small></div>
-                    <div class="panel-content" id="problemContent">
+                    <div class="panel-header problem-header">
+                        <div class="panel-tabs" role="tablist" aria-label="Problem panels">
+                            <button type="button" class="panel-tab is-active" id="tabDescription" role="tab" aria-selected="true" aria-controls="problemContent">Description</button>
+                            <button type="button" class="panel-tab" id="tabSubmissions" role="tab" aria-selected="false" aria-controls="submissionsPanel">Submissions</button>
+                        </div>
+                        <small id="problemNumberLabel"></small>
+                    </div>
+                    <div class="panel-content" id="problemContent" role="tabpanel" aria-labelledby="tabDescription">
                         <div style="text-align: center; color: var(--text-muted);">Loading...</div>
+                    </div>
+                    <div class="panel-content submissions-panel" id="submissionsPanel" role="tabpanel" aria-labelledby="tabSubmissions" hidden>
+                        <div class="submissions-head">
+                            <span class="submissions-title">My Submissions</span>
+                            <button type="button" class="tool-btn" id="btnRefreshSubs">Refresh</button>
+                        </div>
+                        <div id="submissionList" class="sub-list"><div class="sub-empty">Loading submissions...</div></div>
+                        <div class="sub-note" id="submissionNote"></div>
                     </div>
                 </div>
 
@@ -606,11 +1130,15 @@
                             Write your <strong>full program</strong> here (include main function). Read from <strong>stdin</strong>, print to <strong>stdout</strong>.
                         </div>
                         <div class="editor-controls">
-                            <select id="languageSelect" class="language-select">
+                            <select id="languageSelect" class="language-select" aria-label="Programming language">
                                 <option value="python">Python</option>
                                 <option value="cpp">C++</option>
                                 <option value="java">Java</option>
                             </select>
+                            <div class="tool-group">
+                                <button type="button" class="tool-btn" id="btnCopyCode" title="Copy current code">Copy</button>
+                                <button type="button" class="tool-btn" id="btnResetCode" title="Reset editor to starter code">Reset</button>
+                            </div>
                         </div>
                         <div class="code-editor-container">
                             <div id="lineNumbers">1</div>
@@ -623,16 +1151,30 @@
                         </div>
                     </div>
 
+                    <div class="editor-status" aria-hidden="true">
+                        <span id="editorPos">Ln 1, Col 1</span>
+                        <span id="editorLangLabel">Python</span>
+                        <span>Spaces: 4</span>
+                        <span>UTF-8</span>
+                    </div>
+
                     <div class="buttons">
-                        <button class="btn-run" id="btnRun" onclick="runCode()">Run Code</button>
-                        <button class="btn-submit" id="btnSubmit" onclick="submitCode()">Submit</button>
+                        <button type="button" class="btn-run" id="btnRun" onclick="runCode()" title="Run code (Alt+Enter)">Run Code</button>
+                        <button type="button" class="btn-submit" id="btnSubmit" onclick="submitCode()" title="Submit (Ctrl/Cmd+Enter)">Submit</button>
                         <div class="ai-container">
-                            <button class="btn-hint" onclick="getHint()">Hint</button>
-                            <button class="btn-explain" onclick="explainCode()">Explain</button>
+                            <button type="button" class="btn-hint" onclick="getHint()">Hint</button>
+                            <button type="button" class="btn-explain" onclick="explainCode()">Explain</button>
                         </div>
                     </div>
 
                     <div id="outputSection" class="output-section" style="display: none;">
+                        <div class="output-head">
+                            <span class="output-heading" id="outputHeading">Test Result</span>
+                            <div class="output-head-right">
+                                <span class="output-meta" id="outputMeta"></span>
+                                <button type="button" class="output-close" id="btnCloseOutput" aria-label="Close result panel" title="Close">&times;</button>
+                            </div>
+                        </div>
                         <div id="output" class="output"></div>
                     </div>
                 </div>
@@ -656,9 +1198,59 @@
 
     <script>
         const problemId = window.location.pathname.split('/').pop();
+        const IS_LOGGED_IN = <%- JSON.stringify(typeof user !== 'undefined' && !!user) %>;
+        const LANG_LABELS = { python: 'Python', cpp: 'C++', java: 'Java' };
+        const draftKey = lang => `ac-draft-${problemId}-${lang}`;
+        const langKey = `ac-lang-${problemId}`;
+
         let problem = null;
         const languageDrafts = {};
         let activeLanguage = 'python';
+        let busy = false;
+        let codeLoadToken = 0;
+        let submissionsLoaded = false;
+        let sessionSubmissions = [];
+
+        const editor = document.getElementById('codeEditor');
+        const lineNumbers = document.getElementById('lineNumbers');
+        const languageSelect = document.getElementById('languageSelect');
+
+        function storeGet(key) {
+            try { return localStorage.getItem(key); } catch (_) { return null; }
+        }
+
+        function storeSet(key, value) {
+            try {
+                if (value === null || value === undefined) localStorage.removeItem(key);
+                else localStorage.setItem(key, value);
+            } catch (_) {}
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function statusClass(status) {
+            return status === 'Accepted' ? 'accepted' : 'wrong';
+        }
+
+        function formatMemory(mem) {
+            const n = Number(mem);
+            if (!Number.isFinite(n) || n <= 0) return '';
+            if (n < 1024) return `${Math.round(n)} KB`;
+            if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} MB`;
+            return `${(n / 1024 / 1024).toFixed(2)} GB`;
+        }
+
+        function displayValue(value) {
+            return escapeHtml(value === null || value === undefined || value === '' ? '(empty)' : value);
+        }
 
         // ─── Load problem ───
         async function loadProblem() {
@@ -666,7 +1258,20 @@
                 const response = await fetch(`/api/problems/${problemId}`);
                 if (!response.ok) throw new Error('Failed to load problem');
                 problem = await response.json();
+
+                if (problem.number) {
+                    document.title = `${problem.number}. ${problem.title} - AC-Rush`;
+                } else {
+                    document.title = `${problem.title} - AC-Rush`;
+                }
+
+                const savedLang = storeGet(langKey);
+                if (savedLang && LANG_LABELS[savedLang]) activeLanguage = savedLang;
+                if (LANG_LABELS[activeLanguage]) languageSelect.value = activeLanguage;
+                document.getElementById('editorLangLabel').textContent = LANG_LABELS[activeLanguage] || activeLanguage;
+
                 displayProblem();
+                await loadCodeForLanguage(activeLanguage);
             } catch (error) {
                 console.error('Error loading problem:', error);
                 document.getElementById('problemContent').innerHTML =
@@ -675,93 +1280,202 @@
         }
 
         function displayProblem() {
-            const difficultyClass = problem.difficulty.toLowerCase();
+            const difficultyClass = String(problem.difficulty || 'easy').toLowerCase();
+            const tags = Array.isArray(problem.tags) ? problem.tags : [];
+            const numberLabel = document.getElementById('problemNumberLabel');
+            if (problem.number && problem.totalProblems) {
+                numberLabel.textContent = `${problem.number} / ${problem.totalProblems}`;
+            } else if (problem.number) {
+                numberLabel.textContent = `#${problem.number}`;
+            } else {
+                numberLabel.textContent = '';
+            }
+
             let html = `
-                <div class="problem-title">
-                    ${escapeHtml(problem.title)}
-                    <span class="difficulty ${difficultyClass}">${problem.difficulty}</span>
+                <div class="problem-heading">
+                    <span class="problem-number">${problem.number ? problem.number + '.' : '#'}</span>
+                    <div class="problem-title">${escapeHtml(problem.title)}</div>
+                    <span class="difficulty ${escapeHtml(difficultyClass)}">${escapeHtml(problem.difficulty)}</span>
+                    <span class="solved-pill" id="solvedPill"${problem.solved ? '' : ' hidden'}>✓ Solved</span>
+                </div>
+                <div class="problem-submeta">
+                    ${problem.category ? `<span class="tag">${escapeHtml(problem.category)}</span>` : ''}
+                    ${tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
+                    ${problem.solved ? '<span class="meta-solved">You have solved this problem.</span>' : ''}
                 </div>
 
                 <div class="problem-section">
                     <span class="section-title">Description</span>
                     <div class="problem-description">${escapeHtml(problem.description)}</div>
                 </div>
+            `;
 
+            if (problem.constraints) {
+                html += `
                 <div class="problem-section">
                     <span class="section-title">Constraints</span>
                     <div class="problem-description">${escapeHtml(problem.constraints)}</div>
-                </div>
+                </div>`;
+            }
 
+            html += `
                 <div class="problem-section">
                     <span class="section-title">Examples</span>
             `;
 
             (problem.examples || []).forEach((example, index) => {
-                const escapedInput = escapeHtml(example.input);
-                const escapedOutput = escapeHtml(example.output);
                 html += `
                     <div class="example-card">
                         <div class="example-label">Example ${index + 1}</div>
                         <div class="io-section">
                             <div class="io-label">Input:</div>
-                            <pre class="io-block">${escapedInput}</pre>
+                            <pre class="io-block">${escapeHtml(example.input)}</pre>
                         </div>
                         <div class="io-section">
                             <div class="io-label">Output:</div>
-                            <pre class="io-block">${escapedOutput}</pre>
+                            <pre class="io-block">${escapeHtml(example.output)}</pre>
                         </div>
+                        ${example.explanation ? `
+                        <div class="io-section">
+                            <div class="io-label">Explanation:</div>
+                            <div class="problem-description" style="margin-bottom: 0; margin-top: 6px;">${escapeHtml(example.explanation)}</div>
+                        </div>` : ''}
                     </div>
                 `;
             });
 
             html += `</div>`;
-            document.getElementById('problemContent').innerHTML = html;
-            
-            // Add copy buttons to any pre elements in description
-            setTimeout(() => {
-                document.querySelectorAll('.problem-description pre').forEach(pre => {
-                    const btn = document.createElement('button');
-                    btn.className = 'copy-btn';
-                    btn.textContent = 'Copy';
-                    btn.onclick = () => {
-                        navigator.clipboard.writeText(pre.innerText);
-                        btn.textContent = 'Copied!';
-                        setTimeout(() => btn.textContent = 'Copy', 2000);
-                    };
-                    pre.appendChild(btn);
-                });
-            }, 100);
-        }
 
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
-
-        // ─── Language switching (save drafts) ───
-        document.getElementById('languageSelect').addEventListener('change', () => {
-            languageDrafts[activeLanguage] = document.getElementById('codeEditor').value;
-            activeLanguage = document.getElementById('languageSelect').value;
-            if (languageDrafts[activeLanguage] !== undefined) {
-                document.getElementById('codeEditor').value = languageDrafts[activeLanguage];
-            } else {
-                document.getElementById('codeEditor').value = '';
+            if (problem.prev || problem.next) {
+                html += `<div class="problem-nav">`;
+                if (problem.prev) {
+                    html += `
+                        <a href="/problem/${encodeURIComponent(problem.prev._id)}" class="problem-nav-link" aria-label="Previous problem">
+                            <span class="nav-dir">← Previous</span>
+                            <span class="nav-title">${problem.number ? (problem.number - 1) + '. ' : ''}${escapeHtml(problem.prev.title)}</span>
+                        </a>`;
+                } else {
+                    html += `<span class="problem-nav-spacer"></span>`;
+                }
+                if (problem.next) {
+                    html += `
+                        <a href="/problem/${encodeURIComponent(problem.next._id)}" class="problem-nav-link nav-next" aria-label="Next problem">
+                            <span class="nav-dir">Next →</span>
+                            <span class="nav-title">${problem.number ? (problem.number + 1) + '. ' : ''}${escapeHtml(problem.next.title)}</span>
+                        </a>`;
+                }
+                html += `</div>`;
             }
+
+            document.getElementById('problemContent').innerHTML = html;
+            document.querySelectorAll('.problem-description pre, .example-card pre').forEach(bindCopyButton);
+        }
+
+        function bindCopyButton(pre) {
+            if (pre.querySelector('.copy-btn')) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'copy-btn';
+            btn.textContent = 'Copy';
+            btn.addEventListener('click', async () => {
+                const clone = pre.cloneNode(true);
+                clone.querySelectorAll('.copy-btn').forEach(node => node.remove());
+                const text = clone.textContent.trim();
+                try {
+                    await navigator.clipboard.writeText(text);
+                    btn.textContent = 'Copied!';
+                } catch (_) {
+                    btn.textContent = 'Failed';
+                }
+                setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+            });
+            pre.appendChild(btn);
+        }
+
+        // ─── Starter code, drafts, language switching ───
+        async function starterFor(lang) {
+            if (problem && problem.starterCode && typeof problem.starterCode[lang] === 'string' && problem.starterCode[lang] !== '') {
+                return problem.starterCode[lang];
+            }
+            try {
+                const response = await fetch(`/api/problems/${problemId}/starter/${encodeURIComponent(lang)}`);
+                if (!response.ok) return '';
+                const data = await response.json();
+                return typeof data.starter === 'string' ? data.starter : '';
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function applyEditorValue(value) {
+            editor.value = value;
+            editor.selectionStart = editor.selectionEnd = 0;
+            editor.scrollTop = 0;
+            updateLineNumbers();
+            updateEditorPos();
+        }
+
+        async function loadCodeForLanguage(lang) {
+            const token = ++codeLoadToken;
+            let value = languageDrafts[lang];
+            if (value === undefined) {
+                const stored = storeGet(draftKey(lang));
+                value = stored === null ? undefined : stored;
+            }
+            if (value === undefined) value = await starterFor(lang);
+            if (token !== codeLoadToken) return;
+            applyEditorValue(value);
+        }
+
+        function saveDraft() {
+            languageDrafts[activeLanguage] = editor.value;
+            storeSet(draftKey(activeLanguage), editor.value);
+        }
+
+        languageSelect.addEventListener('change', async () => {
+            activeLanguage = languageSelect.value;
+            storeSet(langKey, activeLanguage);
+            document.getElementById('editorLangLabel').textContent = LANG_LABELS[activeLanguage] || activeLanguage;
+            await loadCodeForLanguage(activeLanguage);
+        });
+
+        document.getElementById('btnResetCode').addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            delete languageDrafts[activeLanguage];
+            storeSet(draftKey(activeLanguage), null);
+            const starter = await starterFor(activeLanguage);
+            applyEditorValue(starter);
+            editor.focus();
+            btn.textContent = 'Reset ✓';
+            setTimeout(() => { btn.textContent = 'Reset'; }, 1200);
+        });
+
+        document.getElementById('btnCopyCode').addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            try {
+                await navigator.clipboard.writeText(editor.value);
+                btn.textContent = 'Copied';
+            } catch (_) {
+                btn.textContent = 'Failed';
+            }
+            setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
         });
 
         // ─── Run code (custom input, raw output) ───
         async function runCode() {
-            const code = document.getElementById('codeEditor').value;
-            const language = document.getElementById('languageSelect').value;
+            if (busy) return;
+            const code = editor.value;
+            const language = languageSelect.value;
             const input = document.getElementById('stdinInput').value;
 
             if (!code.trim()) {
-                showOutput('Please write some code first!', 'warning');
+                showOutput('Please write some code first!', 'warning', { heading: 'Run Result' });
                 return;
             }
 
+            busy = true;
             setButtonsDisabled(true);
-            showOutput('<span class="loading-spinner"></span> Running code...', 'pending');
+            showOutput('<span class="loading-spinner"></span> Running code...', 'pending', { heading: 'Run Result' });
 
             try {
                 const response = await fetch('/api/submissions/run', {
@@ -775,41 +1489,64 @@
                     throw new Error(data.error || 'Failed to run code');
                 }
 
-                let html = '';
-                const statusClass = data.status === 'Accepted' ? 'accepted' : 'wrong';
-                html += `<div class="status-badge status-${statusClass}">${escapeHtml(data.status)}</div>\n`;
-
-                if (data.executionTime > 0) {
-                    html += `Time: ${data.executionTime}s\n`;
-                }
-
-                if (data.output) {
-                    html += `\nOutput:\n${escapeHtml(data.output)}`;
-                }
-                if (data.error) {
-                    html += `\n\nError:\n${escapeHtml(data.error)}`;
-                }
-
-                showOutput(html, data.status === 'Accepted' ? 'success' : 'error');
+                const ok = data.status === 'Accepted';
+                showOutput(renderRunResult(data), ok ? 'success' : 'error', {
+                    heading: 'Run Result',
+                    meta: ok ? 'Finished' : (data.status || 'Failed')
+                });
             } catch (error) {
-                showOutput(`Error: ${escapeHtml(error.message)}`, 'error');
+                showOutput(`Error: ${escapeHtml(error.message)}`, 'error', { heading: 'Run Result' });
             } finally {
+                busy = false;
                 setButtonsDisabled(false);
             }
         }
 
+        function renderRunResult(data) {
+            const ok = data.status === 'Accepted';
+            let html = `
+                <div class="result-banner">
+                    <span class="result-status ${statusClass(data.status)}">${escapeHtml(data.status || 'Unknown')}</span>
+                    <span class="result-sub">Executed on custom input</span>
+                </div>`;
+
+            const stats = [];
+            if (data.executionTime > 0) {
+                stats.push(`<div class="result-stat"><span class="result-stat-label">Runtime</span><strong>${Number(data.executionTime).toFixed(3)} s</strong></div>`);
+            }
+            if (data.memory > 0) {
+                stats.push(`<div class="result-stat"><span class="result-stat-label">Memory</span><strong>${escapeHtml(formatMemory(data.memory))}</strong></div>`);
+            }
+            if (stats.length) html += `<div class="result-stats">${stats.join('')}</div>`;
+
+            html += `<div class="run-block">
+                <div class="failed-label">Stdout</div>
+                <pre class="failed-pre">${data.output ? escapeHtml(data.output) : '(no output)'}</pre>
+            </div>`;
+
+            if (data.error) {
+                html += `<div class="run-block">
+                    <div class="failed-label">Stderr</div>
+                    <pre class="failed-pre">${escapeHtml(data.error)}</pre>
+                </div>`;
+            }
+            return html;
+        }
+
         // ─── Submit code (hidden tests, synchronous) ───
         async function submitCode() {
-            const code = document.getElementById('codeEditor').value;
-            const language = document.getElementById('languageSelect').value;
+            if (busy) return;
+            const code = editor.value;
+            const language = languageSelect.value;
 
             if (!code.trim()) {
-                showOutput('Please write some code first!', 'warning');
+                showOutput('Please write some code first!', 'warning', { heading: 'Submission Result' });
                 return;
             }
 
+            busy = true;
             setButtonsDisabled(true);
-            showOutput('<span class="loading-spinner"></span> Judging against hidden test cases...', 'pending');
+            showOutput('<span class="loading-spinner"></span> Judging against hidden test cases...', 'pending', { heading: 'Submission Result' });
 
             try {
                 const response = await fetch('/api/submissions/submit', {
@@ -823,34 +1560,104 @@
                     throw new Error(data.error || 'Submission failed');
                 }
 
-                const statusClass = data.status === 'Accepted' ? 'accepted' : 'wrong';
-                let html = `<div class="status-badge status-${statusClass}">${escapeHtml(data.status)}</div>\n`;
-                html += `Tests Passed: ${data.testsPassed}/${data.totalTests}\n`;
+                const ok = data.status === 'Accepted';
+                showOutput(renderSubmitResult(data), ok ? 'success' : 'error', {
+                    heading: 'Submission Result',
+                    meta: ok ? 'Accepted' : (data.status || 'Failed')
+                });
 
-                if (data.executionTime > 0) {
-                    html += `Time: ${data.executionTime}s\n`;
-                }
+                if (ok) markSolved();
 
-                if (data.output) {
-                    html += `\n${escapeHtml(data.output)}`;
-                }
-                if (data.error) {
-                    html += `\n\nError:\n${escapeHtml(data.error)}`;
-                }
-
-                showOutput(html, data.status === 'Accepted' ? 'success' : 'error');
+                sessionSubmissions.unshift({
+                    _id: data.submissionId,
+                    status: data.status,
+                    language,
+                    code,
+                    testsPassed: data.testsPassed,
+                    totalTests: data.totalTests,
+                    executionTime: data.executionTime,
+                    memory: data.memory,
+                    createdAt: new Date().toISOString()
+                });
+                if (sessionSubmissions.length > 25) sessionSubmissions.length = 25;
+                if (submissionsLoaded) await loadSubmissions();
             } catch (error) {
-                showOutput(`Error: ${escapeHtml(error.message)}`, 'error');
+                showOutput(`Error: ${escapeHtml(error.message)}`, 'error', { heading: 'Submission Result' });
             } finally {
+                busy = false;
                 setButtonsDisabled(false);
             }
         }
 
-        function showOutput(html, type = 'pending') {
+        function renderSubmitResult(data) {
+            const ok = data.status === 'Accepted';
+            const passed = data.testsPassed || 0;
+            const total = data.totalTests || 0;
+
+            let html = `
+                <div class="result-banner">
+                    <span class="result-status ${statusClass(data.status)}">${escapeHtml(data.status || 'Unknown')}</span>
+                    <span class="result-sub">${passed} / ${total} test cases passed</span>
+                </div>`;
+
+            const stats = [
+                `<div class="result-stat"><span class="result-stat-label">Tests</span><strong>${passed}/${total}</strong></div>`
+            ];
+            if (data.executionTime > 0) {
+                stats.push(`<div class="result-stat"><span class="result-stat-label">Runtime</span><strong>${Number(data.executionTime).toFixed(3)} s</strong></div>`);
+            }
+            if (data.memory > 0) {
+                stats.push(`<div class="result-stat"><span class="result-stat-label">Memory</span><strong>${escapeHtml(formatMemory(data.memory))}</strong></div>`);
+            }
+            html += `<div class="result-stats">${stats.join('')}</div>`;
+
+            if (Array.isArray(data.tests) && data.tests.length) {
+                html += `<div class="test-grid">` + data.tests.map(t => {
+                    const pass = !!t.passed;
+                    const title = t.status || (pass ? 'Accepted' : 'Failed');
+                    return `<span class="test-chip ${pass ? 'pass' : 'fail'}" title="${escapeHtml(title)}">${pass ? '✓' : '✕'} Test ${Number(t.index) || ''}</span>`;
+                }).join('') + `</div>`;
+            }
+
+            if (!ok && data.failedTest) {
+                const f = data.failedTest;
+                html += `<div class="failed-case">
+                    <div class="failed-case-title">Test case ${escapeHtml(f.index)} failed${data.status && data.status !== 'Wrong Answer' ? ' · ' + escapeHtml(data.status) : ''}</div>`;
+                if (f.input !== undefined && f.input !== null) {
+                    html += `<div class="failed-row"><div class="failed-label">Input</div><pre class="failed-pre">${displayValue(f.input)}</pre></div>`;
+                }
+                if (f.expected !== undefined && f.expected !== null) {
+                    html += `<div class="failed-row"><div class="failed-label">Expected output</div><pre class="failed-pre">${displayValue(f.expected)}</pre></div>`;
+                }
+                if (f.actual !== undefined && f.actual !== null) {
+                    html += `<div class="failed-row"><div class="failed-label">Actual output</div><pre class="failed-pre">${displayValue(f.actual)}</pre></div>`;
+                }
+                if (f.error) {
+                    html += `<div class="failed-row"><div class="failed-label">Error</div><pre class="failed-pre">${escapeHtml(f.error)}</pre></div>`;
+                }
+                html += `</div>`;
+            } else if (!ok && data.error) {
+                html += `<div class="run-block"><div class="failed-label">Error</div><pre class="failed-pre">${escapeHtml(data.error)}</pre></div>`;
+            } else if (ok) {
+                html += `<div class="run-block"><div class="failed-label">Result</div><pre class="failed-pre">All test cases passed.</pre></div>`;
+            }
+            return html;
+        }
+
+        function markSolved() {
+            if (!problem) return;
+            problem.solved = true;
+            const pill = document.getElementById('solvedPill');
+            if (pill) pill.hidden = false;
+        }
+
+        function showOutput(html, type = 'pending', opts = {}) {
             const section = document.getElementById('outputSection');
             const outputDiv = document.getElementById('output');
             outputDiv.className = `output ${type}`;
             outputDiv.innerHTML = html;
+            document.getElementById('outputHeading').textContent = opts.heading || 'Test Result';
+            document.getElementById('outputMeta').textContent = opts.meta || '';
             section.style.display = 'block';
         }
 
@@ -859,9 +1666,106 @@
             document.getElementById('btnSubmit').disabled = disabled;
         }
 
-        // ─── AI features (unchanged) ───
+        document.getElementById('btnCloseOutput').addEventListener('click', () => {
+            document.getElementById('outputSection').style.display = 'none';
+        });
+
+        // ─── Problem tabs + submissions history ───
+        function setProblemTab(tab) {
+            const isSubmissions = tab === 'submissions';
+            const descTab = document.getElementById('tabDescription');
+            const subsTab = document.getElementById('tabSubmissions');
+            descTab.classList.toggle('is-active', !isSubmissions);
+            subsTab.classList.toggle('is-active', isSubmissions);
+            descTab.setAttribute('aria-selected', String(!isSubmissions));
+            subsTab.setAttribute('aria-selected', String(isSubmissions));
+            document.getElementById('problemContent').hidden = isSubmissions;
+            document.getElementById('submissionsPanel').hidden = !isSubmissions;
+            if (isSubmissions && !submissionsLoaded) loadSubmissions();
+        }
+
+        document.getElementById('tabDescription').addEventListener('click', () => setProblemTab('description'));
+        document.getElementById('tabSubmissions').addEventListener('click', () => setProblemTab('submissions'));
+        document.getElementById('btnRefreshSubs').addEventListener('click', () => {
+            submissionsLoaded = false;
+            loadSubmissions();
+        });
+
+        async function loadSubmissions() {
+            const listEl = document.getElementById('submissionList');
+            const noteEl = document.getElementById('submissionNote');
+            listEl.innerHTML = '<div class="sub-empty">Loading submissions...</div>';
+            let serverSubs = [];
+            let loadFailed = false;
+            try {
+                const response = await fetch(`/api/submissions/problem/${encodeURIComponent(problemId)}`);
+                if (!response.ok) throw new Error('Failed to load submissions');
+                const data = await response.json();
+                serverSubs = Array.isArray(data.submissions) ? data.submissions : [];
+                submissionsLoaded = true;
+            } catch (_) {
+                loadFailed = true;
+            }
+
+            const localIds = new Set(sessionSubmissions.map(s => String(s._id || '')).filter(Boolean));
+            const merged = [...sessionSubmissions, ...serverSubs.filter(s => !localIds.has(String(s._id)))];
+            renderSubmissions(merged.slice(0, 25));
+            if (loadFailed) {
+                noteEl.textContent = 'Could not refresh submission history. Showing this session only.';
+            } else if (!serverSubs.length && !sessionSubmissions.length) {
+                noteEl.textContent = 'Your accepted and failed submissions will appear here after you submit.';
+            } else {
+                noteEl.textContent = 'Showing up to 25 most recent submissions.';
+            }
+        }
+
+        function renderSubmissions(list) {
+            const listEl = document.getElementById('submissionList');
+            if (!list.length) {
+                listEl.innerHTML = '<div class="sub-empty">No submissions yet. Submit your code to see results here.</div>';
+                return;
+            }
+            listEl.innerHTML = list.map((s, index) => {
+                const ok = s.status === 'Accepted';
+                const when = s.createdAt ? new Date(s.createdAt).toLocaleString() : 'Just now';
+                const tests = s.totalTests > 0 ? `${s.testsPassed || 0}/${s.totalTests} tests` : '';
+                const time = s.executionTime > 0 ? `${Number(s.executionTime).toFixed(3)} s` : '';
+                const memory = s.memory > 0 ? formatMemory(s.memory) : '';
+                return `<div class="sub-item">
+                    <span class="sub-status ${ok ? 'accepted' : 'wrong'}">${ok ? '✓' : '✕'} ${escapeHtml(s.status || 'Submitted')}</span>
+                    <div class="sub-meta">
+                        <span>${escapeHtml(LANG_LABELS[s.language] || s.language || '')}</span>
+                        ${tests ? `<span>${tests}</span>` : ''}
+                        ${time ? `<span>${escapeHtml(time)}</span>` : ''}
+                        ${memory ? `<span>${escapeHtml(memory)}</span>` : ''}
+                        <span>${escapeHtml(when)}</span>
+                    </div>
+                    ${s.code ? `<button type="button" class="sub-restore" data-index="${index}">Restore code</button>` : ''}
+                </div>`;
+            }).join('');
+
+            listEl.querySelectorAll('.sub-restore').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const sub = list[Number(btn.dataset.index)];
+                    if (!sub || typeof sub.code !== 'string') return;
+                    if (sub.language && LANG_LABELS[sub.language]) {
+                        activeLanguage = sub.language;
+                        languageSelect.value = sub.language;
+                        document.getElementById('editorLangLabel').textContent = LANG_LABELS[activeLanguage];
+                        storeSet(langKey, activeLanguage);
+                    }
+                    languageDrafts[activeLanguage] = sub.code;
+                    storeSet(draftKey(activeLanguage), sub.code);
+                    applyEditorValue(sub.code);
+                    btn.textContent = 'Restored ✓';
+                    setTimeout(() => { btn.textContent = 'Restore code'; }, 1400);
+                });
+            });
+        }
+
+        // ─── AI features ───
         async function getHint() {
-            showOutput('<span class="loading-spinner"></span> Generating hint...', 'pending');
+            showOutput('<span class="loading-spinner"></span> Generating hint...', 'pending', { heading: 'Hint' });
             try {
                 const response = await fetch('/api/ai/hint', {
                     method: 'POST',
@@ -869,30 +1773,34 @@
                     body: JSON.stringify({ problemId })
                 });
                 const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Failed to generate hint');
+                document.getElementById('outputSection').style.display = 'none';
                 showModal('Hint', data.hint);
             } catch (error) {
-                showOutput(`Error: ${escapeHtml(error.message)}`, 'error');
+                showOutput(`Error: ${escapeHtml(error.message)}`, 'error', { heading: 'Hint' });
             }
         }
 
         async function explainCode() {
-            const code = document.getElementById('codeEditor').value;
+            const code = editor.value;
             if (!code.trim()) {
-                showOutput('Please write some code first!', 'warning');
+                showOutput('Please write some code first!', 'warning', { heading: 'Explanation' });
                 return;
             }
 
-            showOutput('<span class="loading-spinner"></span> Generating explanation...', 'pending');
+            showOutput('<span class="loading-spinner"></span> Generating explanation...', 'pending', { heading: 'Explanation' });
             try {
                 const response = await fetch('/api/ai/explain', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ problemId, code, language: document.getElementById('languageSelect').value })
+                    body: JSON.stringify({ problemId, code, language: languageSelect.value })
                 });
                 const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Failed to generate explanation');
+                document.getElementById('outputSection').style.display = 'none';
                 showModal('Code Explanation', data.explanation);
             } catch (error) {
-                showOutput(`Error: ${escapeHtml(error.message)}`, 'error');
+                showOutput(`Error: ${escapeHtml(error.message)}`, 'error', { heading: 'Explanation' });
             }
         }
 
@@ -906,28 +1814,41 @@
             document.getElementById('modal').classList.remove('active');
         }
 
-        // Editor Line Numbers logic
-        const editor = document.getElementById('codeEditor');
-        const lineNumbers = document.getElementById('lineNumbers');
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
 
+        // ─── Editor line numbers, cursor position, keyboard shortcuts ───
         function updateLineNumbers() {
-            const lines = editor.value.split('\\n').length;
+            const lines = editor.value.split('\n').length;
             let nums = '';
-            for (let i = 1; i <= lines; i++) {
-                nums += i + '\\n';
-            }
+            for (let i = 1; i <= lines; i++) nums += i + '\n';
             lineNumbers.textContent = nums;
+            lineNumbers.scrollTop = editor.scrollTop;
         }
 
-        editor.addEventListener('input', updateLineNumbers);
+        function updateEditorPos() {
+            const pos = editor.selectionStart || 0;
+            const before = editor.value.slice(0, pos);
+            const lines = before.split('\n');
+            const ln = lines.length;
+            const col = lines[lines.length - 1].length + 1;
+            const posEl = document.getElementById('editorPos');
+            if (posEl) posEl.textContent = `Ln ${ln}, Col ${col}`;
+        }
+
+        editor.addEventListener('input', () => {
+            updateLineNumbers();
+            updateEditorPos();
+            saveDraft();
+        });
+        editor.addEventListener('keyup', updateEditorPos);
+        editor.addEventListener('click', updateEditorPos);
+        editor.addEventListener('select', updateEditorPos);
         editor.addEventListener('scroll', () => {
             lineNumbers.scrollTop = editor.scrollTop;
         });
-        
-        // Ensure line numbers initialize correctly
-        setTimeout(updateLineNumbers, 100);
 
-        // Handle tab key in code editor
         editor.addEventListener('keydown', function(e) {
             if (e.key === 'Tab') {
                 e.preventDefault();
@@ -936,10 +1857,25 @@
                 this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
                 this.selectionStart = this.selectionEnd = start + 4;
                 updateLineNumbers();
+                updateEditorPos();
+                saveDraft();
             }
         });
 
-        // Header scroll handler
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                return;
+            }
+            if (e.altKey && e.key === 'Enter') {
+                e.preventDefault();
+                runCode();
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                submitCode();
+            }
+        });
+
         window.addEventListener('scroll', () => {
             const header = document.querySelector('header');
             if (header) header.classList.toggle('scrolled', window.scrollY > 10);

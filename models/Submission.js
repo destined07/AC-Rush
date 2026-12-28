@@ -6,6 +6,11 @@ const submissionSchema = new mongoose.Schema({
     ref: 'Problem',
     required: true
   },
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
+  },
   code: {
     type: String,
     required: true
@@ -37,6 +42,10 @@ const submissionSchema = new mongoose.Schema({
     default: 0
   },
   executionTime: {
+    type: Number,
+    default: null
+  },
+  memory: {
     type: Number,
     default: null
   },
