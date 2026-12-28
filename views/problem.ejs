@@ -9,23 +9,24 @@
     <script>try{if(sessionStorage.getItem('ac-nav')==='1')document.documentElement.classList.add('ac-arriving');}catch(e){}</script>
     <style>
         /* ── LeetCode-style workspace (loaded after fx.css so these rules win) ── */
-        html:has(body.problem-page) { background: #1a1a1a; }
+        html:has(body.problem-page) { background: #0d0d0d; }
 
         body.problem-page {
-            --lc-bg: #1a1a1a;
-            --lc-panel: #282828;
-            --lc-panel-2: #303030;
-            --lc-editor: #1e1e1e;
-            --lc-border: #3e3e3e;
-            --lc-border-2: #4a4a4a;
-            --lc-text: #eff1f6;
-            --lc-text-2: #c9ccd1;
-            --lc-muted: #8c8c8c;
-            --lc-green: #2cbb5d;
-            --lc-orange: #ffa116;
-            --lc-red: #ef4743;
-            --lc-yellow: #ffc01e;
-            --lc-blue: #5b9bff;
+            /* Monochrome black-and-white theme for the problem workspace only. */
+            --lc-bg: #0d0d0d;
+            --lc-panel: #181818;
+            --lc-panel-2: #222222;
+            --lc-editor: #111111;
+            --lc-border: #2d2d2d;
+            --lc-border-2: #444444;
+            --lc-text: #f5f5f5;
+            --lc-text-2: #d0d0d0;
+            --lc-muted: #8a8a8a;
+            --lc-green: #ffffff;
+            --lc-orange: #ffffff;
+            --lc-red: #d4d4d4;
+            --lc-yellow: #d4d4d4;
+            --lc-blue: #ffffff;
             margin: 0;
             padding: 0;
             height: 100dvh;
@@ -44,6 +45,25 @@
         body.problem-page .ax-side,
         body.problem-page .ax-embers,
         body.problem-page .side-rail { display: none !important; }
+        body.problem-page ::selection { background: #ffffff !important; color: #0d0d0d !important; }
+        body.problem-page :focus-visible { outline-color: #ffffff !important; }
+        body.problem-page .ripple {
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.55) 28%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0) 72%) !important;
+            box-shadow: 0 0 22px rgba(255, 255, 255, 0.28) !important;
+        }
+        body.problem-page .ax-ring {
+            border-color: rgba(255, 255, 255, 0.8) !important;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.38), inset 0 0 12px rgba(255, 255, 255, 0.2) !important;
+        }
+        body.problem-page .ax-ring.b { border-color: #ffffff !important; }
+        body.problem-page .pv-half {
+            background: linear-gradient(180deg, #0b0b0b, #000000) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 0 34px rgba(255, 255, 255, 0.22) !important;
+        }
+        body.problem-page .pv-glow {
+            background: radial-gradient(46% 38% at 50% 50%, rgba(255, 255, 255, 0.14), transparent 70%) !important;
+        }
 
         body.problem-page *::-webkit-scrollbar { width: 10px; height: 10px; }
         body.problem-page *::-webkit-scrollbar-track { background: transparent; }
@@ -62,7 +82,7 @@
             justify-content: space-between;
             gap: 14px;
             padding: 0 18px;
-            background: #262626;
+            background: #141414;
             border-bottom: 1px solid var(--lc-border);
             position: relative;
             z-index: 50;
@@ -72,11 +92,11 @@
             font-family: var(--font-brand);
             font-size: 11px;
             line-height: 1;
-            color: #7db4ff;
+            color: #f5f5f5;
             text-decoration: none;
             letter-spacing: 0.04em;
             white-space: nowrap;
-            text-shadow: 0 0 16px rgba(79, 140, 255, 0.45);
+            text-shadow: none;
         }
         .lc-brand:hover { color: #fff; }
         .lc-nav { display: flex; align-items: center; gap: 20px; height: 48px; }
@@ -112,8 +132,8 @@
         .lc-avatar {
             width: 26px; height: 26px; border-radius: 50%;
             display: grid; place-items: center;
-            background: linear-gradient(135deg, #4f8cff, #2f6dff);
-            color: #fff; font-size: 12px; font-weight: 700;
+            background: #f5f5f5;
+            color: #0d0d0d; font-size: 12px; font-weight: 700;
         }
         .lc-top-btn {
             display: inline-flex; align-items: center; height: 30px;
@@ -122,8 +142,8 @@
             transition: background 0.15s, color 0.15s;
         }
         .lc-top-btn:hover { background: #333; color: #fff; }
-        .lc-top-primary { background: var(--lc-green); color: #fff; font-weight: 600; }
-        .lc-top-primary:hover { background: #25a850; color: #fff; }
+        .lc-top-primary { background: var(--lc-green); color: #0d0d0d; font-weight: 600; }
+        .lc-top-primary:hover { background: #d9d9d9; color: #0d0d0d; }
 
         /* ── Main split workspace ── */
         body.problem-page main {
@@ -297,7 +317,7 @@
             gap: 4px;
             padding: 3px 9px;
             border-radius: 999px;
-            background: rgba(44, 187, 93, 0.12);
+            background: rgba(255, 255, 255, 0.1);
             color: var(--lc-green);
             font-size: 11px;
             font-weight: 600;
@@ -581,7 +601,7 @@
             min-width: 44px;
             padding: 14px 10px 14px 12px;
             background: var(--lc-editor) !important;
-            color: #6e7681 !important;
+            color: #6b6b6b !important;
             border-right: none !important;
             font-family: var(--font-mono);
             font-size: 13px;
@@ -597,7 +617,7 @@
             margin: 0;
             padding: 14px 16px 14px 8px;
             background: transparent !important;
-            color: #e6edf3 !important;
+            color: #ededed !important;
             border: none !important;
             outline: none;
             box-shadow: none !important;
@@ -766,22 +786,22 @@
             padding: 4px 9px;
             border: 1px solid var(--lc-border);
             border-radius: 6px;
-            background: #303030;
+            background: #222222;
             color: var(--lc-text-2);
             font-size: 11.5px; font-weight: 500;
         }
-        .test-chip.pass { color: var(--lc-green); border-color: rgba(44, 187, 93, 0.35); background: rgba(44, 187, 93, 0.08); }
-        .test-chip.fail { color: var(--lc-red); border-color: rgba(239, 71, 67, 0.35); background: rgba(239, 71, 67, 0.08); }
+        .test-chip.pass { color: #ffffff; border-color: rgba(255, 255, 255, 0.42); background: rgba(255, 255, 255, 0.08); }
+        .test-chip.fail { color: #bdbdbd; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.03); }
         .failed-case {
             margin-top: 14px;
             padding: 12px 14px;
-            border: none;
+            border: 1px solid var(--lc-border);
             border-radius: 8px;
-            background: #303030;
+            background: #222222;
         }
         .failed-case-title {
             margin-bottom: 10px;
-            color: var(--lc-red);
+            color: var(--lc-text);
             font-size: 12px; font-weight: 600;
             letter-spacing: 0; text-transform: none;
         }
@@ -800,7 +820,7 @@
             padding: 8px 10px;
             border: none;
             border-radius: 6px;
-            background: #1e1e1e;
+            background: #111111;
             color: var(--lc-text);
             font-family: var(--font-mono);
             font-size: 12.5px;
@@ -866,10 +886,10 @@
         body.problem-page .btn-run:hover:not(:disabled) { background: #464646 !important; transform: none; box-shadow: none !important; }
         body.problem-page .btn-submit {
             background: var(--lc-green) !important;
-            color: #fff !important;
+            color: #0d0d0d !important;
             border: 1px solid var(--lc-green) !important;
         }
-        body.problem-page .btn-submit:hover:not(:disabled) { background: #25a850 !important; transform: none; box-shadow: none !important; }
+        body.problem-page .btn-submit:hover:not(:disabled) { background: #d9d9d9 !important; transform: none; box-shadow: none !important; }
         body.problem-page .btn-submit::before,
         body.problem-page .btn-run::before { display: none !important; }
         body.problem-page button:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
@@ -955,6 +975,119 @@
             body.problem-page .btn-run, body.problem-page .btn-submit { padding: 0 12px; min-width: 56px; }
             .lc-top-btn { padding: 0 9px; }
         }
+
+        /* ── Monochrome guard: neutralize fx.css blue globals on this page only ── */
+        html, html:has(body.problem-page) { background: #0d0d0d !important; }
+        body.problem-page {
+            --bg-primary: #0d0d0d;
+            --bg-secondary: #141414;
+            --bg-tertiary: #1c1c1c;
+            --bg-card: #181818;
+            --text-primary: #f5f5f5;
+            --text-secondary: #c8c8c8;
+            --text-muted: #8a8a8a;
+            --accent: #ffffff;
+            --accent-subtle: rgba(255, 255, 255, 0.08);
+            --accent-hover: rgba(255, 255, 255, 0.14);
+            --border: rgba(255, 255, 255, 0.14);
+            --border-hover: rgba(255, 255, 255, 0.32);
+            --success: #ffffff;
+            --error: #d4d4d4;
+            --warning: #d4d4d4;
+            --blue: #ffffff;
+            --blue-2: #d4d4d4;
+            --blue-3: #e8e8e8;
+            --volt: #e8e8e8;
+            --ice: #f5f5f5;
+            --deep: #0d0d0d;
+            --panel: #181818;
+            --line-blue: rgba(255, 255, 255, 0.14);
+            --line-blue-2: rgba(255, 255, 255, 0.32);
+            --cyan-glow: none;
+            --cyan-glow-strong: none;
+            color: #f5f5f5 !important;
+        }
+        body.problem-page kbd {
+            background: #1c1c1c !important;
+            border-color: rgba(255, 255, 255, 0.32) !important;
+            color: #f5f5f5 !important;
+        }
+        body.problem-page .panel-header {
+            background: var(--lc-panel) !important;
+            border-bottom: 1px solid var(--lc-border) !important;
+            color: var(--lc-text) !important;
+        }
+        body.problem-page .panel-header small { color: var(--lc-muted) !important; }
+        body.problem-page .problem-description pre,
+        body.problem-page .problem-description code,
+        body.problem-page .example-card pre,
+        body.problem-page .example-card code,
+        body.problem-page .io-block,
+        body.problem-page .io-block pre,
+        body.problem-page .io-block code {
+            background: transparent !important;
+            border-color: var(--lc-border) !important;
+            color: var(--lc-text-2) !important;
+        }
+        body.problem-page .example-card {
+            background: #2f2f2f !important;
+            border: none !important;
+            color: var(--lc-text-2) !important;
+        }
+        body.problem-page .example-card {
+            border-radius: 8px !important;
+        }
+        body.problem-page .section-title,
+        body.problem-page .problem-section { color: var(--lc-text) !important; }
+        body.problem-page .sub-status.accepted { color: var(--lc-green) !important; }
+        body.problem-page .sub-status.wrong { color: var(--lc-red) !important; }
+        body.problem-page .result-status.accepted { color: var(--lc-green) !important; }
+        body.problem-page .result-status.wrong { color: var(--lc-red) !important; }
+        body.problem-page .console-panel,
+        body.problem-page .console-tabs,
+        body.problem-page .editor-toolbar,
+        body.problem-page .editor-actions { background: var(--lc-panel) !important; border-color: var(--lc-border) !important; }
+        body.problem-page .modal-close { background: transparent !important; }
+        body.problem-page .modal-close:hover { background: #3a3a3a !important; color: #ffffff !important; }
+        body.problem-page .palette {
+            background: #181818 !important;
+            border-color: var(--lc-border-2) !important;
+            color: #f5f5f5 !important;
+            box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.95) !important;
+        }
+        body.problem-page .palette::backdrop { background: rgba(0, 0, 0, 0.7) !important; }
+        body.problem-page .palette-search { border-bottom-color: var(--lc-border) !important; }
+        body.problem-page .palette-search svg { color: #d4d4d4 !important; }
+        body.problem-page .palette-search input { color: #f5f5f5 !important; }
+        body.problem-page .palette-search input::placeholder { color: #8a8a8a !important; }
+        body.problem-page .palette-search kbd,
+        body.problem-page .palette-foot kbd {
+            background: #1c1c1c !important;
+            border-color: #444444 !important;
+            color: #e8e8e8 !important;
+        }
+        body.problem-page .palette-list li { color: #f5f5f5 !important; }
+        body.problem-page .palette-list li small { color: #8a8a8a !important; }
+        body.problem-page .palette-list li[aria-selected="true"],
+        body.problem-page .palette-list li:hover {
+            background: rgba(255, 255, 255, 0.08) !important;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
+        }
+        body.problem-page .palette-empty,
+        body.problem-page .palette-foot {
+            color: #8a8a8a !important;
+            border-color: var(--lc-border) !important;
+        }
+        body.problem-page .ax-open .ax-half {
+            background: #000000 !important;
+            border-color: #ffffff !important;
+            box-shadow: none !important;
+        }
+        body.problem-page .ax-open .ax-slice { background: rgba(255, 255, 255, 0.5) !important; }
+        body.problem-page .ax-open .ax-core b { color: #ffffff !important; text-shadow: none !important; }
+        body.problem-page .ax-open .ax-bar { background: rgba(255, 255, 255, 0.2) !important; }
+        body.problem-page .ax-open .ax-bar i { background: #ffffff !important; box-shadow: none !important; }
+        body.problem-page .ax-open .ax-flash { background: #ffffff !important; }
     </style>
 </head>
 <body class="problem-page">
