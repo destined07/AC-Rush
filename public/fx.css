@@ -77,66 +77,6 @@ body::after {
 }
 
 /* ============================================================
-   PRELOADER
-   ============================================================ */
-.preloader {
-  position: fixed; inset: 0; z-index: 2700; display: grid; place-items: center;
-  background: transparent; overflow: hidden;
-  animation: pl-failsafe 0.01s 6s forwards;
-}
-.pl-half {
-  position: absolute; left: 0; right: 0; height: calc(50% + 20px);
-  background: #03060f; transition: transform 1.05s var(--ease-io);
-}
-.pl-top { top: 0; box-shadow: 0 2px 40px rgba(79, 140, 255, 0.45); }
-.pl-bottom { bottom: 0; box-shadow: 0 -2px 40px rgba(79, 140, 255, 0.45); }
-.pl-core {
-  position: relative; z-index: 2; display: grid; justify-items: center; gap: 14px;
-  transition: opacity 0.35s, transform 0.5s var(--ease-io), filter 0.35s;
-}
-.pl-emblem {
-  position: relative; width: 132px; height: 132px; display: grid; place-items: center;
-}
-.pl-mark {
-  font-family: var(--font-brand); font-size: 26px; line-height: 1;
-  width: 88px; height: 88px; display: grid; place-items: center;
-  border-radius: 22px; color: #fff;
-  background: linear-gradient(180deg, #2f6dff, #0d2c78);
-  border: 1px solid rgba(160, 200, 255, 0.4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 34px rgba(79, 140, 255, 0.55);
-  animation: breathe 1.4s ease-in-out infinite alternate;
-}
-.pl-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.pl-ring circle { fill: none; stroke-width: 1.5; }
-.pl-track { stroke: rgba(140, 180, 255, 0.12); }
-.pl-fill {
-  stroke: var(--blue-2); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
-  filter: drop-shadow(0 0 6px var(--blue-2));
-}
-.pl-count {
-  font: 700 68px/1 var(--font-mono); font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em; color: var(--ice);
-}
-.pl-count small { font-size: 0.36em; color: var(--blue-2); margin-left: 4px; vertical-align: top; }
-.pl-text { font: 500 10px var(--font-mono); letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-secondary); }
-.pl-text span { color: var(--ice); }
-.pl-crack {
-  position: absolute; left: 0; top: calc(50% - 20px); width: 100%; height: 40px;
-  z-index: 3; overflow: visible; transition: opacity 0.5s 0.2s;
-}
-.pl-crack path {
-  fill: none; stroke: var(--volt); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100;
-  filter: drop-shadow(0 0 6px var(--volt)) drop-shadow(0 0 18px var(--blue));
-}
-.preloader.is-done .pl-core { opacity: 0; transform: scale(0.88); filter: blur(8px); }
-.preloader.is-done .pl-crack path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.42s var(--ease-io); }
-.preloader.is-open .pl-top { transform: translateY(-104%); }
-.preloader.is-open .pl-bottom { transform: translateY(104%); }
-.preloader.is-open .pl-crack { opacity: 0; }
-@keyframes pl-failsafe { to { visibility: hidden; pointer-events: none; } }
-@keyframes breathe { from { transform: scale(0.96); } to { transform: scale(1.04); } }
-
-/* ============================================================
    SCROLL PROGRESS + FIXED CHROME
    ============================================================ */
 .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 2800; pointer-events: none; }
@@ -700,6 +640,12 @@ html.fx-tilt-on .problem-card:hover, html.fx-tilt-on .problem-card:focus-visible
 .contact-icon { background: rgba(79, 140, 255, 0.12) !important; color: var(--blue-2) !important; border: 1px solid var(--line-blue); }
 .contact-detail h3 { color: var(--ice); }
 .contact-detail p { color: var(--text-secondary) !important; }
+.contact-detail p a {
+  color: var(--blue-2) !important; text-decoration: none;
+  border-bottom: 1px solid rgba(125, 180, 255, 0.35);
+  transition: color 0.25s, border-color 0.25s;
+}
+.contact-detail p a:hover { color: var(--ice) !important; border-bottom-color: var(--ice); }
 .stat-card .stat-value { color: var(--blue-2); text-shadow: 0 0 24px rgba(79, 140, 255, 0.5); }
 .stat-card.stat-total .stat-value { color: var(--ice); }
 .stat-card.stat-easy .stat-value { color: var(--success); }

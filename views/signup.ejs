@@ -54,7 +54,7 @@
                 <div class="auth-switch">
                     Already have an account? <a href="/login" id="loginSwitch">Log in</a>
                 </div>
-                <a href="/" class="auth-guest-link">Continue as guest →</a>
+                <a href="/" class="auth-guest-link" id="guestLink">Continue as guest →</a>
             </div>
         </div>
 
@@ -124,6 +124,8 @@
                 try { sessionStorage.setItem(NEXT_KEY, q); } catch (_) {}
                 const el = document.getElementById('loginSwitch');
                 if (el) el.href = '/login?next=' + encodeURIComponent(q);
+                const guest = document.getElementById('guestLink');
+                if (guest && q.startsWith('/#')) guest.href = q;
             }
         })();
 

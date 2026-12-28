@@ -16,28 +16,6 @@
 
   /* ---------------- Injected chrome ---------------- */
   function injectChrome() {
-    const pl = d.createElement('div');
-    pl.className = 'preloader';
-    pl.id = 'preloader';
-    pl.setAttribute('aria-hidden', 'true');
-    pl.innerHTML = `
-      <span class="pl-half pl-top"></span><span class="pl-half pl-bottom"></span>
-      <svg class="pl-crack" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 20 L170 20 L205 8 L240 32 L292 12 L332 28 L410 18 L512 22 L552 6 L604 34 L676 16 L756 24 L900 20 L1200 20"/>
-      </svg>
-      <div class="pl-core">
-        <div class="pl-emblem">
-          <svg class="pl-ring" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="pl-track" cx="50" cy="50" r="46"/>
-            <circle class="pl-fill" cx="50" cy="50" r="46" pathLength="100"/>
-          </svg>
-          <span class="pl-mark">AC</span>
-        </div>
-        <div class="pl-count"><span id="pl-num">000</span><small>%</small></div>
-        <div class="pl-text">compiling <span>ac-rush</span></div>
-      </div>`;
-    d.body.append(pl);
-
     const prog = d.createElement('div');
     prog.className = 'scroll-progress';
     prog.setAttribute('aria-hidden', 'true');
@@ -131,6 +109,21 @@
     return { to, sync };
   })();
 
+  function anchorOffset(id) {
+    if (id === '#hero') return 0;
+    if (id === '#problemsContainer' || id === '#problems') {
+      const filter = $('.filters');
+      if (filter) {
+        const cs = getComputedStyle(filter);
+        if (cs.position === 'sticky') {
+          return (parseFloat(cs.top) || 0) + filter.offsetHeight + 10;
+        }
+      }
+      return 20;
+    }
+    return 84;
+  }
+
   function anchors() {
     d.addEventListener('click', e => {
       const a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -141,37 +134,60 @@
       try { t = d.querySelector(id); } catch (_) { return; }
       if (!t) return;
       e.preventDefault();
-      const top = t.getBoundingClientRect().top + scrollY - (id === '#hero' ? 0 : 84);
+      const top = t.getBoundingClientRect().top + scrollY - anchorOffset(id);
       scroller.to(top);
       history.replaceState(null, '', id);
     });
   }
 
+  function initialHash() {
+    const id = location.hash;
+    if (!id || id === '#') return;
+    let t;
+    try { t = d.querySelector(id); } catch (_) { return; }
+    if (!t) return;
+    const jump = () => {
+      const top = t.getBoundingClientRect().top + scrollY - anchorOffset(id);
+      scroller.to(top, true);
+    };
+    if (id === '#problemsContainer' || id === '#problems') {
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries++;
+        if (d.querySelector('#problemsContainer .problem-card, #problemsContainer .empty-state') || tries > 60) {
+          clearInterval(timer);
+          jump();
+        }
+      }, 50);
+    } else {
+      requestAnimationFrame(jump);
+    }
+  }
+
   /* ---------------- Page transitions ---------------- */
+  function buildVeil(sub = 'loading next screen') {
+    const veil = d.createElement('div');
+    veil.className = 'page-veil';
+    veil.setAttribute('aria-hidden', 'true');
+    const letters = [...'AC-RUSH'].map((ch, i) =>
+      `<span data-ch="${ch}" style="--i:${i}">${ch}</span>`
+    ).join('');
+    veil.innerHTML = `
+      <span class="pv-half pv-top"></span>
+      <span class="pv-half pv-bottom"></span>
+      <span class="pv-glow"></span>
+      <div class="pv-center">
+        <div class="pv-logo">${letters}</div>
+        <div class="pv-sub"><i></i>${sub}</div>
+        <div class="pv-bar"><i></i></div>
+      </div>`;
+    return veil;
+  }
+
   function pageTransitions() {
     const KEY = 'ac-nav';
-    const BRAND = 'AC-RUSH';
     let leaving = false;
     let activeVeil = null;
-
-    function buildVeil() {
-      const veil = d.createElement('div');
-      veil.className = 'page-veil';
-      veil.setAttribute('aria-hidden', 'true');
-      const letters = [...BRAND].map((ch, i) =>
-        `<span data-ch="${ch}" style="--i:${i}">${ch}</span>`
-      ).join('');
-      veil.innerHTML = `
-        <span class="pv-half pv-top"></span>
-        <span class="pv-half pv-bottom"></span>
-        <span class="pv-glow"></span>
-        <div class="pv-center">
-          <div class="pv-logo">${letters}</div>
-          <div class="pv-sub"><i></i>loading next screen</div>
-          <div class="pv-bar"><i></i></div>
-        </div>`;
-      return veil;
-    }
 
     function leave(href) {
       if (leaving) return;
@@ -241,40 +257,36 @@
     });
   }
 
-  /* ---------------- Preloader ---------------- */
+  /* ---------------- First-visit brand preloader ---------------- */
   function intro() {
-    const pl = $('#preloader');
-    if (!pl) { html.classList.add('is-ready'); return; }
     let seen = false;
     try { seen = sessionStorage.getItem('ac-intro') === '1'; } catch (_) {}
     if (reduced() || seen || location.search.includes('nointro')) {
-      pl.remove();
-      requestAnimationFrame(() => html.classList.add('is-ready'));
+      try { sessionStorage.setItem('ac-intro', '1'); } catch (_) {}
+      html.classList.add('is-ready');
       return;
     }
     try { sessionStorage.setItem('ac-intro', '1'); } catch (_) {}
-    const num = $('#pl-num'), fill = $('.pl-fill', pl);
-    const loaded = new Promise(r => {
-      if (d.readyState === 'complete') r();
-      else { addEventListener('load', r, { once: true }); setTimeout(r, 2000); }
-    });
-    const start = performance.now(), DUR = 820;
-    (function tick(now) {
-      const t = Math.min(1, (Math.max(now, start) - start) / DUR);
-      const p = Math.round((1 - Math.pow(1 - t, 3)) * 100);
-      if (num) num.textContent = String(p).padStart(3, '0');
-      if (fill) fill.style.strokeDashoffset = String(100 - p);
-      if (t < 1) requestAnimationFrame(tick);
-      else loaded.then(finish);
-    })(start);
-    function finish() {
-      pl.classList.add('is-done');
-      setTimeout(() => {
-        pl.classList.add('is-open');
-        pl.style.pointerEvents = 'none';
-        html.classList.add('is-ready');
-      }, 360);
-      setTimeout(() => pl.remove(), 1500);
+    const veil = buildVeil('loading ac-rush');
+    veil.classList.add('brand-intro');
+    d.body.append(veil);
+    void veil.offsetWidth;
+    veil.classList.add('is-active');
+    const started = performance.now();
+    const reveal = () => {
+      if (veil.classList.contains('is-out')) return;
+      html.classList.add('is-ready');
+      veil.classList.add('is-out');
+      setTimeout(() => { if (veil.parentNode) veil.remove(); }, 860);
+    };
+    const hold = () => {
+      const left = Math.max(0, 1050 - (performance.now() - started));
+      setTimeout(reveal, left);
+    };
+    if (d.readyState === 'complete') hold();
+    else {
+      const fallback = setTimeout(hold, 2000);
+      addEventListener('load', () => { clearTimeout(fallback); hold(); }, { once: true });
     }
   }
 
@@ -946,6 +958,7 @@
   pageTransitions();
   intro();
   anchors();
+  initialHash();
   magnetic();
   ripples();
   scrollFx();

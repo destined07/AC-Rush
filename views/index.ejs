@@ -291,9 +291,9 @@
                         </div>
                         <div class="hero-cta">
                             <% if (typeof user !== 'undefined' && user) { %>
-                                <a href="#problems" class="btn btn-primary">Start Solving</a>
+                                <a href="#problemsContainer" class="btn btn-primary">Start Solving</a>
                             <% } else { %>
-                                <a href="/login" class="btn btn-primary">Start Solving</a>
+                                <a href="/login?next=%2F%23problemsContainer" class="btn btn-primary">Start Solving</a>
                             <% } %>
                             <a href="/about" class="btn btn-secondary">Explore AC-Rush</a>
                         </div>
